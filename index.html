@@ -6,7 +6,7 @@
 <title>Super enkripsi tiga lapis</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap">
 <style>
-/* Tata letak: satu kolom berurutan, input -> hasil -> rincian tiap tahap */
+/* Tata letak: satu kolom berurutan + panel tab kiri yang bisa disembunyikan */
 :root {
   --bg: #eef1f5; --surface: #ffffff; --ink: #17212d; --muted: #586575;
   --line: #c9d2dd; --accent: #1d5cb8; --accent-ink: #ffffff; --mark: #dce9fb; --bad: #b3261e;
@@ -26,15 +26,22 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); overflow-x: hidden; }
 main {
   max-width: 720px; margin: 0 auto; padding-block: 32px 48px; display: grid; gap: 28px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
+  transition: margin-left .25s ease;
+}
+@media (min-width: 1180px) {
+  body.panel-terbuka main {
+    margin-left: clamp(360px, 34vw, 480px);
+  }
 }
 main > *, section > * { min-width: 0; }
 h1 { font-size: 28px; line-height: 1.2; margin: 0 0 6px; text-wrap: balance; }
 h2 { font-size: 17px; margin: 0; }
+h3 { margin: 0; font-size: 14px; }
 p { margin: 0; }
 .muted { color: var(--muted); }
 section { display: grid; gap: 14px; }
@@ -52,25 +59,104 @@ button {
   border: 1px solid var(--accent); background: transparent; color: var(--accent);
 }
 button.utama { background: var(--accent); color: var(--accent-ink); }
+button.kecil { padding: 6px 12px; font-size: 13px; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 #galat { color: var(--bad); font-weight: 600; }
 .basi #hasil { opacity: .5; }
 .mono { font-family: var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .tahap { border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 10px; min-width: 0; }
-.tahap h3 { margin: 0; font-size: 14px; }
+.tahap:first-child { border-top: 0; padding-top: 0; }
 .teks { background: var(--mark); border-radius: 6px; padding: 9px 11px; }
-.abjad { display: grid; grid-template-columns: repeat(13, 1fr); gap: 3px; font-family: var(--mono); text-align: center; }
+.abjad { display: grid; grid-template-columns: repeat(13, 1fr); gap: 3px; font-family: var(--mono); text-align: center; font-size: 12px; }
 .abjad div, .geser div { border: 1px solid var(--line); border-radius: 4px; display: grid; }
 .abjad b, .geser b { color: var(--accent); }
-.geser { display: flex; flex-wrap: wrap; gap: 4px; font-family: var(--mono); text-align: center; }
-.geser div { min-width: 38px; }
+.geser { display: flex; flex-wrap: wrap; gap: 4px; font-family: var(--mono); text-align: center; font-size: 12px; }
+.geser div { min-width: 36px; padding: 2px; }
 .geser small { color: var(--muted); }
 .gulung { overflow-x: auto; padding-bottom: 4px; }
-.zigzag { display: grid; width: max-content; font-family: var(--mono); text-align: center; }
+.zigzag { display: grid; width: max-content; font-family: var(--mono); text-align: center; font-size: 12px; }
 .zigzag span { width: 20px; line-height: 24px; background: var(--mark); border-radius: 4px; }
+
+/* --- Panel Tab Kiri --- */
+.pemicu-panel {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  z-index: 30;
+  background: var(--surface);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
+}
+.panel-kiri {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: min(460px, 100vw);
+  height: 100dvh;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  z-index: 40;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  transform: translateX(-100%);
+  transition: transform .25s ease;
+  box-shadow: 8px 0 24px rgba(0, 0, 0, .16);
+}
+.panel-kiri.terbuka {
+  transform: translateX(0);
+}
+.kepala-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.bilah-tab {
+  display: flex;
+  gap: 6px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+.tombol-tab {
+  padding: 7px 12px;
+  font-size: 13px;
+  border-color: transparent;
+  color: var(--muted);
+}
+.tombol-tab[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  border-color: var(--line);
+}
+.isi-panel {
+  overflow-y: auto;
+  padding: 16px;
+}
+.isi-tab[hidden] {
+  display: none;
+}
+.daftar-ringkas {
+  display: grid;
+  gap: 12px;
+  font-size: 14px;
+}
+.kartu-info {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  display: grid;
+  gap: 6px;
+  background: var(--bg);
+}
 </style>
 </head>
 <body>
+
+<button type="button" class="pemicu-panel kecil" id="btnTogglePanel" aria-expanded="false" aria-controls="panelKiri">
+  Tab Rincian
+</button>
 
 <main>
   <header>
@@ -104,19 +190,52 @@ button.utama { background: var(--accent); color: var(--accent-ink); }
       <button type="button" id="btnPakai">Pakai sebagai teks input</button>
     </div>
   </section>
-
-  <section id="rincian">
-    <h2>Proses tiap tahap</h2>
-    <div id="daftarTahap" style="display:grid;gap:20px;min-width:0"></div>
-  </section>
 </main>
+
+<aside class="panel-kiri" id="panelKiri" aria-label="Panel tab rincian">
+  <div class="kepala-panel">
+    <h2>Rincian &amp; Catatan</h2>
+    <button type="button" class="kecil" id="btnTutupPanel">Sembunyikan</button>
+  </div>
+
+  <div class="bilah-tab" role="tablist">
+    <button type="button" role="tab" class="tombol-tab" id="tabProses" aria-selected="true" aria-controls="panelProses">
+      Proses tiap tahap
+    </button>
+    <button type="button" role="tab" class="tombol-tab" id="tabCatatan" aria-selected="false" aria-controls="panelCatatan">
+      Catatan algoritma
+    </button>
+  </div>
+
+  <div class="isi-panel">
+    <div class="isi-tab" id="panelProses" role="tabpanel" aria-labelledby="tabProses">
+      <div id="daftarTahap" style="display:grid;gap:20px;min-width:0"></div>
+    </div>
+
+    <div class="isi-tab" id="panelCatatan" role="tabpanel" aria-labelledby="tabCatatan" hidden>
+      <div class="daftar-ringkas">
+        <div class="kartu-info">
+          <h3>1. Caesar monoalphabetic</h3>
+          <p class="muted">Menyusun alfabet sandi dari huruf unik kunci 1 diikuti sisa huruf A–Z.</p>
+        </div>
+        <div class="kartu-info">
+          <h3>2. Gronsfeld</h3>
+          <p class="muted">Menggeser huruf latin maju (enkripsi) atau mundur (dekripsi) mengikuti digit kunci 2 berulang.</p>
+        </div>
+        <div class="kartu-info">
+          <h3>3. Rail fence</h3>
+          <p class="muted">Menyusun karakter pada pola zigzag sebanyak kunci 3 baris, lalu membacanya baris per baris.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</aside>
 
 <script>
 // --- ALGORITMA (sama dengan versi Python) ---
 const ABJAD = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const hurufLatin = c => /^[A-Za-z]$/.test(c);
 
-// Tahap 1: huruf unik dari kata kunci, diikuti sisa abjad
 function buatAbjadSandi(kataKunci) {
   const semua = [...(kataKunci.toUpperCase() + ABJAD)].filter(c => ABJAD.includes(c));
   return [...new Set(semua)].join("");
@@ -130,7 +249,6 @@ function gantiHuruf(teks, asal, tujuan) {
   }).join("");
 }
 
-// Tahap 2: arah = 1 untuk enkripsi, -1 untuk dekripsi
 function gronsfeld(teks, kunci, arah) {
   let i = 0;
   return [...teks].map(c => {
@@ -141,7 +259,6 @@ function gronsfeld(teks, kunci, arah) {
   }).join("");
 }
 
-// Tahap 3: rail fence (zigzag)
 function barisRail(i, rail) {
   const periode = 2 * (rail - 1);
   return Math.min(i % periode, periode - (i % periode));
@@ -237,6 +354,24 @@ function galat(pesan) {
   $("galat").hidden = !pesan;
 }
 
+function aturPanel(buka) {
+  $("panelKiri").classList.toggle("terbuka", buka);
+  document.body.classList.toggle("panel-terbuka", buka);
+  $("btnTogglePanel").setAttribute("aria-expanded", String(buka));
+}
+
+function pilihTab(idTab) {
+  const tabs = [
+    ["tabProses", "panelProses"],
+    ["tabCatatan", "panelCatatan"]
+  ];
+  tabs.forEach(([tombolId, panelId]) => {
+    const aktif = tombolId === idTab;
+    $(tombolId).setAttribute("aria-selected", String(aktif));
+    $(panelId).hidden = !aktif;
+  });
+}
+
 function proses(mode) {
   const teks = $("teks").value;
   const kata = $("kata").value;
@@ -249,7 +384,8 @@ function proses(mode) {
   else if (!/^[0-9]+$/.test(angka)) pesan = "Kunci 2 diisi angka saja, contoh: 9789.";
   else if (!/^[0-9]+$/.test(railTeks) || Number(railTeks) < 2) pesan = "Kunci 3 diisi angka 2 atau lebih.";
   galat(pesan);
-  $("keluaran").hidden = $("rincian").hidden = Boolean(pesan);
+  $("keluaran").hidden = Boolean(pesan);
+  $("panelProses").hidden = Boolean(pesan) || $("tabProses").getAttribute("aria-selected") !== "true";
   if (pesan) return;
 
   const rail = Number(railTeks);
@@ -289,6 +425,14 @@ function tandaiBasi() {
   $("keluaran").classList.add("basi");
   $("catatan").hidden = false;
 }
+
+$("btnTogglePanel").addEventListener("click", () => {
+  const sedangTerbuka = $("panelKiri").classList.contains("terbuka");
+  aturPanel(!sedangTerbuka);
+});
+$("btnTutupPanel").addEventListener("click", () => aturPanel(false));
+$("tabProses").addEventListener("click", () => pilihTab("tabProses"));
+$("tabCatatan").addEventListener("click", () => pilihTab("tabCatatan"));
 
 $("btnEnkripsi").addEventListener("click", () => proses("enkripsi"));
 $("btnDekripsi").addEventListener("click", () => proses("dekripsi"));
