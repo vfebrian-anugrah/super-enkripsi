@@ -35,7 +35,7 @@ main {
 }
 @media (min-width: 1180px) {
   body.panel-terbuka main {
-    margin-left: clamp(360px, 34vw, 480px);
+    margin-left: clamp(460px, 34vw, 480px);
   }
 }
 main > *, section > * { min-width: 0; }
@@ -149,6 +149,24 @@ button.kecil { padding: 6px 12px; font-size: 13px; }
   display: grid;
   gap: 6px;
   background: var(--bg);
+}
+
+/* --- Animasi --- */
+@keyframes muncul { from { opacity: 0; transform: translateY(14px); } }
+@keyframes letup { from { opacity: 0; transform: scale(.4); } }
+main > * { animation: muncul .5s ease backwards; }
+main > :nth-child(2) { animation-delay: .1s; }
+main > :nth-child(3) { animation-delay: .2s; }
+.tahap { animation: muncul .4s ease backwards; animation-delay: calc(var(--urut, 0) * .3s); }
+.abjad div, .geser div, .zigzag span {
+  animation: letup .3s ease backwards;
+  animation-delay: calc(var(--urut, 0) * .3s + var(--n, 0) * 35ms);
+}
+button { transition: transform .15s ease, box-shadow .2s ease; }
+button:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0, 0, 0, .22); }
+button:active { transform: scale(.95); box-shadow: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 </style>
 </head>
@@ -307,6 +325,7 @@ function tabelAbjad(asal, tujuan) {
   const kotak = buat("div", "abjad");
   [...asal].forEach((h, i) => {
     const sel = buat("div");
+    sel.style.setProperty("--n", i);
     sel.append(buat("span", "", h), buat("b", "", tujuan[i]));
     kotak.append(sel);
   });
@@ -323,6 +342,7 @@ function tabelGeser(masuk, keluar, angka, tanda) {
     sel.append(buat("span", "", huruf[i]),
                buat("small", "", tanda + angka[n % angka.length]),
                buat("b", "", baru[i]));
+    sel.style.setProperty("--n", n);
     kotak.append(sel);
     n++;
   }
@@ -334,6 +354,7 @@ function polaZigzag(teks, rail) {
   const kisi = buat("div", "zigzag");
   [...teks].slice(0, 40).forEach((c, i) => {
     const sel = buat("span", "", c === " " ? "␣" : c === "\n" ? "↵" : c);
+    sel.style.setProperty("--n", i);
     sel.style.gridColumn = i + 1;
     sel.style.gridRow = barisRail(i, rail) + 1;
     kisi.append(sel);
@@ -349,6 +370,38 @@ function blok(judul, keterangan, gambar, hasil) {
   return el;
 }
 
+// efek huruf acak yang pelan-pelan "terpecahkan" dari kiri ke kanan
+const tanpaGerak = matchMedia("(prefers-reduced-motion: reduce)");
+const jalan = {};
+let hasilAsli = "";
+
+function acakHuruf(c) {
+  if (/[0-9]/.test(c)) return String(Math.random() * 10 | 0);
+  if (!hurufLatin(c)) return c;
+  const h = ABJAD[Math.random() * 26 | 0];
+  return c === c.toLowerCase() ? h.toLowerCase() : h;
+}
+
+function efekSandi(nama, teks, tulis) {
+  cancelAnimationFrame(jalan[nama]);
+  if (tanpaGerak.matches) return tulis(teks);
+  const huruf = [...teks];
+  const mulai = performance.now();
+  const langkah = kini => {
+    const kemajuan = (kini - mulai) / 900;
+    if (kemajuan >= 1) return tulis(teks);
+    tulis(huruf.map((c, i) => i < kemajuan * huruf.length ? c : acakHuruf(c)).join(""));
+    jalan[nama] = requestAnimationFrame(langkah);
+  };
+  langkah(mulai);
+}
+
+// dipakai sebelum menyalin, supaya yang tersalin bukan huruf acak
+function selesaikanHasil() {
+  cancelAnimationFrame(jalan.hasil);
+  $("hasil").value = hasilAsli;
+}
+
 function galat(pesan) {
   $("galat").textContent = pesan;
   $("galat").hidden = !pesan;
@@ -358,6 +411,8 @@ function aturPanel(buka) {
   $("panelKiri").classList.toggle("terbuka", buka);
   document.body.classList.toggle("panel-terbuka", buka);
   $("btnTogglePanel").setAttribute("aria-expanded", String(buka));
+  // putar ulang animasi tahap saat panel dibuka
+  if (buka) $("daftarTahap").replaceChildren(...$("daftarTahap").children);
 }
 
 function pilihTab(idTab) {
@@ -411,11 +466,12 @@ function proses(mode) {
     enk ? t3 : t1);
 
   const urutan = enk ? [caesar, geser, zigzag] : [zigzag, geser, caesar];
-  urutan.forEach((el, i) => { el.firstChild.textContent = (i + 1) + ". " + el.firstChild.textContent; });
+  urutan.forEach((el, i) => { el.style.setProperty("--urut", i); el.firstChild.textContent = (i + 1) + ". " + el.firstChild.textContent; });
   $("daftarTahap").replaceChildren(...urutan);
 
   $("judulHasil").textContent = enk ? "Ciphertext" : "Plaintext";
-  $("hasil").value = t3;
+  hasilAsli = t3;
+  efekSandi("hasil", t3, x => { $("hasil").value = x; });
   $("btnSalin").textContent = "Salin hasil";
   $("keluaran").classList.remove("basi");
   $("catatan").hidden = true;
@@ -439,11 +495,13 @@ $("btnDekripsi").addEventListener("click", () => proses("dekripsi"));
 ["teks", "kata", "angka", "rail"].forEach(id => $(id).addEventListener("input", tandaiBasi));
 
 $("btnPakai").addEventListener("click", () => {
+  selesaikanHasil();
   $("teks").value = $("hasil").value;
   tandaiBasi();
 });
 
 $("btnSalin").addEventListener("click", () => {
+  selesaikanHasil();
   const berhasil = () => { $("btnSalin").textContent = "Tersalin"; };
   const manual = () => {
     $("hasil").select();
@@ -456,6 +514,7 @@ $("btnSalin").addEventListener("click", () => {
 });
 
 proses("enkripsi"); // contoh awal
+efekSandi("judul", document.querySelector("h1").textContent, x => { document.querySelector("h1").textContent = x; });
 </script>
 </body>
 </html>
