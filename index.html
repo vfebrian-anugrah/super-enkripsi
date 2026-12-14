@@ -78,14 +78,6 @@ button.kecil { padding: 6px 12px; font-size: 13px; }
 .zigzag span { width: 20px; line-height: 24px; background: var(--mark); border-radius: 4px; }
 
 /* --- Panel Tab Kiri --- */
-.pemicu-panel {
-  position: fixed;
-  top: 18px;
-  left: 18px;
-  z-index: 30;
-  background: var(--surface);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
-}
 .panel-kiri {
   position: fixed;
   top: 0;
@@ -99,10 +91,9 @@ button.kecil { padding: 6px 12px; font-size: 13px; }
   grid-template-rows: auto auto 1fr;
   transform: translateX(-100%);
   transition: transform .25s ease;
-  box-shadow: 8px 0 24px rgba(0, 0, 0, .16);
 }
 .panel-kiri.terbuka {
-  transform: translateX(0);
+  transform: translateX(0); box-shadow: 8px 0 24px rgba(0, 0, 0, .16);
 }
 .kepala-panel {
   display: flex;
@@ -168,13 +159,52 @@ button:active { transform: scale(.95); box-shadow: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* --- Menu samping --- */
+svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tombol-ikon { width: 40px; height: 40px; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink); }
+.tombol-ikon:hover, .item:hover { background: var(--mark); transform: none; box-shadow: none; }
+#btnMenu { position: fixed; top: 12px; left: 12px; z-index: 30; }
+.tirai { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .55); }
+.menu-samping {
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 60; width: 260px; max-width: 85vw;
+  display: flex; flex-direction: column; gap: 2px; overflow-y: auto; padding: 12px;
+  background: var(--surface); transform: translateX(-100%); transition: transform .22s ease;
+}
+.menu-samping.terbuka { transform: none; }
+.menu-kepala { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; }
+.item {
+  display: flex; flex-shrink: 0; align-items: center; gap: 16px; width: 100%; min-height: 42px;
+  padding: 8px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--ink);
+  font: 400 14px var(--sans); text-align: left; text-decoration: none;
+}
+.item.aktif { background: var(--mark); font-weight: 600; }
+.bulat { width: 24px; height: 24px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 600; font-size: 12px; }
+.menu-samping hr { width: 100%; margin: 8px 0; border: 0; border-top: 1px solid var(--line); }
+.menu-samping h2 { font-size: 15px; padding: 4px 10px; }
+@media (max-width: 860px) { main { padding-top: 64px; } }
 </style>
 </head>
 <body>
 
-<button type="button" class="pemicu-panel kecil" id="btnTogglePanel" aria-expanded="false" aria-controls="panelKiri">
-  Tab Rincian
-</button>
+<button type="button" class="tombol-ikon" id="btnMenu" aria-label="Buka menu" aria-expanded="false" aria-controls="menuSamping"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<div class="tirai" id="tirai" hidden></div>
+<nav class="menu-samping" id="menuSamping" aria-label="Menu utama" inert>
+  <div class="menu-kepala">
+    <button type="button" class="tombol-ikon" id="btnTutupMenu" aria-label="Tutup menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <strong>Enkripsi tiga lapis</strong>
+  </div>
+  <button type="button" class="item" data-aksi="beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Beranda</button>
+  <button type="button" class="item" data-aksi="proses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 5-9 5-9-5zM3 14l9 5 9-5"/></svg>Proses tiap tahap</button>
+  <button type="button" class="item" data-aksi="catatan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg>Catatan algoritma</button>
+  <hr>
+  <h2>Contoh kunci</h2>
+  <button type="button" class="item" data-kunci="KAFEIN,81042,4"><span class="bulat">K</span>Kafein</button>
+  <button type="button" class="item" data-kunci="TETRIS,1984,4"><span class="bulat">T</span>Tetris</button>
+  <button type="button" class="item" data-kunci="ROBLOX,2006,6"><span class="bulat">R</span>Roblox</button>
+  <hr>
+  <a class="item" href="https://github.com/vfebrian-anugrah/super-enkripsi" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg>Kode di GitHub</a>
+</nav>
 
 <main>
   <header>
@@ -410,7 +440,6 @@ function galat(pesan) {
 function aturPanel(buka) {
   $("panelKiri").classList.toggle("terbuka", buka);
   document.body.classList.toggle("panel-terbuka", buka);
-  $("btnTogglePanel").setAttribute("aria-expanded", String(buka));
   // putar ulang animasi tahap saat panel dibuka
   if (buka) $("daftarTahap").replaceChildren(...$("daftarTahap").children);
 }
@@ -482,10 +511,44 @@ function tandaiBasi() {
   $("catatan").hidden = false;
 }
 
-$("btnTogglePanel").addEventListener("click", () => {
-  const sedangTerbuka = $("panelKiri").classList.contains("terbuka");
-  aturPanel(!sedangTerbuka);
+// menu samping
+function aturMenu(buka) {
+  if (buka) {
+    const aktif = !$("panelKiri").classList.contains("terbuka") ? "beranda"
+      : $("tabProses").getAttribute("aria-selected") === "true" ? "proses" : "catatan";
+    document.querySelectorAll("[data-aksi]").forEach(t => t.classList.toggle("aktif", t.dataset.aksi === aktif));
+  }
+  $("menuSamping").classList.toggle("terbuka", buka);
+  $("menuSamping").inert = !buka;
+  $("tirai").hidden = !buka;
+  $("btnMenu").setAttribute("aria-expanded", String(buka));
+  $(buka ? "btnTutupMenu" : "btnMenu").focus();
+}
+
+$("btnMenu").addEventListener("click", () => aturMenu(true));
+$("btnTutupMenu").addEventListener("click", () => aturMenu(false));
+$("tirai").addEventListener("click", () => aturMenu(false));
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !$("tirai").hidden) aturMenu(false);
 });
+
+document.querySelectorAll("[data-aksi]").forEach(tombol => tombol.addEventListener("click", () => {
+  const aksi = tombol.dataset.aksi;
+  aturMenu(false);
+  if (aksi === "beranda") {
+    aturPanel(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+  pilihTab(aksi === "proses" ? "tabProses" : "tabCatatan");
+  aturPanel(true);
+}));
+
+document.querySelectorAll("[data-kunci]").forEach(tombol => tombol.addEventListener("click", () => {
+  [$("kata").value, $("angka").value, $("rail").value] = tombol.dataset.kunci.split(",");
+  aturMenu(false);
+  proses("enkripsi");
+}));
 $("btnTutupPanel").addEventListener("click", () => aturPanel(false));
 $("tabProses").addEventListener("click", () => pilihTab("tabProses"));
 $("tabCatatan").addEventListener("click", () => pilihTab("tabCatatan"));
