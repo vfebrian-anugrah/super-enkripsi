@@ -9,7 +9,7 @@
 /* Biru cetak biru: yang menonjol cuma panggung huruf, sisanya tenang */
 :root {
   --bg: #0a2352; --stage: #071a3f; --surface: #12336f; --ink: #eef6ff; --muted: #a3bfe8; --line: #2a4f94;
-  --accent: #6fe3ff; --accent-ink: #04204a; --mark: #173c7e; --bad: #ffb3aa;
+  --accent: #6fe3ff; --accent-ink: #04204a; --mark: #173c7e; --bad: #ffb3aa; --good: #5ff0b8;
   --sans: "IBM Plex Sans", system-ui, sans-serif;
   --mono: "Azeret Mono", ui-monospace, Consolas, monospace;
   color-scheme: dark;
@@ -77,8 +77,8 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
 .panel-kiri.terbuka { visibility: visible; }
 @media (min-width: 1180px) { body.panel-terbuka main { margin-left: 460px; } body.panel-terbuka .atas { padding-left: 476px; } body.panel-terbuka .atas p { display: none; } }
 .kepala-panel { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
-.bilah-tab { display: flex; gap: 20px; padding: 0 16px; border-bottom: 1px solid var(--line); }
-.tombol-tab { padding: 10px 0; color: var(--muted); border: 0; border-bottom: 2px solid transparent; border-radius: 0; }
+.bilah-tab { display: flex; gap: 14px; padding: 0 16px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tombol-tab { padding: 10px 0; color: var(--muted); border: 0; border-bottom: 2px solid transparent; border-radius: 0; white-space: nowrap; }
 .tombol-tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
 .isi-panel { overflow-y: auto; padding: 16px; }
 .daftar-ringkas { display: grid; gap: 16px; font-size: 14px; }
@@ -131,7 +131,22 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
 .r-secret { background: rgba(45, 212, 191, .22); color: #5eead4; border: 1px solid #2dd4bf; box-shadow: 0 0 10px rgba(45, 212, 191, .2); }
 .ikan-lokasi { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 .ikan-lokasi svg { width: 14px; height: 14px; color: var(--accent); }
-.ikan-hint { font-size: 11px; color: var(--muted); opacity: .8; }
+
+/* mini game tebak sandi */
+.game-skor-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; background: var(--mark); border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+.game-skor-angka { font: 700 15px var(--mono); color: var(--accent); }
+.game-kartu { display: grid; gap: 12px; padding: 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+.game-sandi-box { padding: 12px; background: var(--stage); border: 1px dashed var(--accent); border-radius: 8px; text-align: center; font: 700 20px/1.4 var(--mono); color: var(--accent); letter-spacing: .08em; }
+.game-petunjuk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.game-petunjuk-item { padding: 8px 10px; background: var(--mark); border-radius: 6px; font-size: 12px; }
+.game-petunjuk-item span { display: block; color: var(--muted); font-size: 11px; }
+.game-petunjuk-item strong { font: 600 13px var(--mono); color: var(--ink); }
+.game-feedback { padding: 10px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+.game-feedback.benar { background: rgba(95, 240, 184, .14); color: var(--good); border: 1px solid rgba(95, 240, 184, .4); }
+.game-feedback.salah { background: rgba(255, 179, 170, .14); color: var(--bad); border: 1px solid rgba(255, 179, 170, .4); }
+.game-feedback.info { background: rgba(111, 227, 255, .12); color: var(--accent); border: 1px solid rgba(111, 227, 255, .35); }
+.chip-level { padding: 4px 10px; font-size: 11px; font-weight: 600; border-radius: 99px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+.chip-level.aktif { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 </style>
 </head>
 <body>
@@ -151,6 +166,7 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
   <button type="button" class="item" data-aksi="proses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 5-9 5-9-5zM3 14l9 5 9-5"/></svg>Proses tiap tahap</button>
   <button type="button" class="item" data-aksi="catatan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg>Catatan algoritma</button>
   <button type="button" class="item" data-aksi="ikan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c4-5 10-5 15 0-5 5-11 5-15 0zM18 12l3-3v6z"/></svg>Katalog Ikan (Fish It!)</button>
+  <button type="button" class="item" data-aksi="game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01M5 7h14a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3z"/></svg>Game Tebak Sandi</button>
 
   <hr>
   <h2>Contoh kunci Fish It!</h2>
@@ -228,6 +244,9 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
     <button type="button" role="tab" class="tombol-tab" id="tabIkan" aria-selected="false" aria-controls="panelIkan">
       Katalog Ikan
     </button>
+    <button type="button" role="tab" class="tombol-tab" id="tabGame" aria-selected="false" aria-controls="panelGame">
+      Tebak Sandi
+    </button>
   </div>
 
   <div class="isi-panel">
@@ -238,6 +257,10 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
 
     <div class="isi-tab" id="panelIkan" role="tabpanel" aria-labelledby="tabIkan" hidden>
       <div class="daftar-ringkas" id="kontenIkanAz"></div>
+    </div>
+
+    <div class="isi-tab" id="panelGame" role="tabpanel" aria-labelledby="tabGame" hidden>
+      <div class="daftar-ringkas" id="kontenGameSandi"></div>
     </div>
 
     <div class="isi-tab" id="panelCatatan" role="tabpanel" aria-labelledby="tabCatatan" hidden>
@@ -534,7 +557,6 @@ function gambarPanggung() {
   });
   kanvas.replaceChildren(svg, ...adegan.el);
 
-  // Set panjang path SVG untuk animasi strokeDashoffset GSAP
   const totalLen = jalur.getTotalLength ? jalur.getTotalLength() : 1000;
   gsap.set(jalur, { strokeDasharray: totalLen, strokeDashoffset: totalLen, opacity: 0 });
 }
@@ -577,7 +599,6 @@ function keTahap(n, instan = false) {
     kotak.lastChild.textContent = t.c || "";
   });
 
-  // Animasi rel & jalur zigzag menggunakan GSAP
   const isZigzag = n === zigzag;
   const rels = $("kanvas").querySelectorAll(".rel, .nomor");
   const jalur = $("kanvas").querySelector(".jalur");
@@ -608,7 +629,6 @@ function keTahap(n, instan = false) {
     li.firstChild.setAttribute("aria-current", i === n ? "step" : "false");
   });
 
-  // Transisi teks penjelasan
   const elPenjelasan = $("penjelasan");
   if (elPenjelasan.textContent !== langkah[n][1]) {
     elPenjelasan.textContent = langkah[n][1];
@@ -701,7 +721,8 @@ function pilihTab(idTab) {
   const tabs = [
     ["tabProses", "panelProses"],
     ["tabCatatan", "panelCatatan"],
-    ["tabIkan", "panelIkan"]
+    ["tabIkan", "panelIkan"],
+    ["tabGame", "panelGame"]
   ];
   tabs.forEach(([tombolId, panelId]) => {
     const aktif = tombolId === idTab;
@@ -867,7 +888,8 @@ function aturMenu(buka) {
   if (buka) {
     const aktif = !$("panelKiri").classList.contains("terbuka") ? "beranda"
       : $("tabProses").getAttribute("aria-selected") === "true" ? "proses"
-      : $("tabIkan").getAttribute("aria-selected") === "true" ? "ikan" : "catatan";
+      : $("tabIkan").getAttribute("aria-selected") === "true" ? "ikan"
+      : $("tabGame").getAttribute("aria-selected") === "true" ? "game" : "catatan";
     document.querySelectorAll("[data-aksi]").forEach(t => t.classList.toggle("aktif", t.dataset.aksi === aktif));
     tirai.hidden = false;
     menu.inert = false;
@@ -897,7 +919,13 @@ document.querySelectorAll("[data-aksi]").forEach(tombol => tombol.addEventListen
     lenis.scrollTo(0);
     return;
   }
-  pilihTab(aksi === "proses" ? "tabProses" : aksi === "ikan" ? "tabIkan" : "tabCatatan");
+  const mapTab = {
+    proses: "tabProses",
+    ikan: "tabIkan",
+    game: "tabGame",
+    catatan: "tabCatatan"
+  };
+  pilihTab(mapTab[aksi] || "tabCatatan");
   aturPanel(true);
 }));
 
@@ -1026,7 +1054,6 @@ function renderKatalogIkan() {
   inputCari.addEventListener("input", e => {
     kataCariIkan = e.target.value;
     renderKatalogIkan();
-    // Pertahankan fokus kursor saat mengetik
     const baruInput = wadah.querySelector(".ikan-cari");
     if (baruInput) {
       baruInput.focus();
@@ -1079,7 +1106,204 @@ function renderKatalogIkan() {
   wadah.append(headerInfo, list);
 }
 
+// --- MINI-GAME TEBAK SANDI ---
+const KATA_KUNCI_GAME = ["FISHIT", "SANDI", "LAUT", "KRIPTO", "KAPAL", "KARANG", "MISTERI", "RAHASIA"];
+let stateGame = {
+  skor: 0,
+  streak: 0,
+  level: "Mudah", // Mudah (rail 2-3, kunci terbuka), Sedang (rail 3-4, kunci disensor sebagian), Sulit (rail 4-5, tanpa kunci kata)
+  soal: null,
+  selesai: false,
+  petunjukTerbuka: 0,
+  pesan: null
+};
+
+function buatSoalBaru() {
+  const ikan = KATALOG_IKAN[Math.floor(Math.random() * KATALOG_IKAN.length)];
+  const plaintext = ikan.nama.toUpperCase();
+  const kataKunci = KATA_KUNCI_GAME[Math.floor(Math.random() * KATA_KUNCI_GAME.length)];
+  const angka = Array.from({ length: 4 }, () => Math.floor(Math.random() * 9) + 1).join("");
+  const rail = stateGame.level === "Mudah" ? 3 : stateGame.level === "Sedang" ? 4 : 5;
+  const [, , ciphertext] = enkripsi(plaintext, kataKunci, angka, rail);
+
+  stateGame.soal = {
+    ikan,
+    plaintext,
+    ciphertext,
+    kataKunci,
+    angka,
+    rail
+  };
+  stateGame.selesai = false;
+  stateGame.petunjukTerbuka = 0;
+  stateGame.pesan = null;
+}
+
+function renderGameSandi() {
+  const wadah = $("kontenGameSandi");
+  if (!wadah) return;
+  if (!stateGame.soal) buatSoalBaru();
+
+  const { ikan, plaintext, ciphertext, kataKunci, angka, rail } = stateGame.soal;
+  wadah.innerHTML = "";
+
+  // Header & Pilihan Level
+  const header = buat("div", "kartu-info");
+  header.append(
+    buat("h3", "", "Mini-Game: Tebak Sandi Fish It!"),
+    buat("p", "muted", "Pecahkan ciphertext untuk menemukan nama ikan yang tersembunyi. Kamu bisa memakai alat dekripsi di sebelah atau menebak langsung!")
+  );
+
+  const barLevel = buat("div", "ikan-filter");
+  barLevel.style.marginTop = "8px";
+  ["Mudah", "Sedang", "Sulit"].forEach(lvl => {
+    const chip = buat("button", "chip-level" + (stateGame.level === lvl ? " aktif" : ""), lvl);
+    chip.type = "button";
+    chip.addEventListener("click", () => {
+      stateGame.level = lvl;
+      buatSoalBaru();
+      renderGameSandi();
+    });
+    barLevel.append(chip);
+  });
+  header.append(barLevel);
+
+  // Skor Bar
+  const skorBar = buat("div", "game-skor-bar");
+  skorBar.innerHTML = `
+    <div>Skor: <span class="game-skor-angka">${stateGame.skor}</span></div>
+    <div>Streak: <span class="game-skor-angka">${stateGame.streak}x</span></div>
+  `;
+
+  // Kartu Soal
+  const kartu = buat("div", "game-kartu");
+  const labelSandi = buat("span", "muted", "Ciphertext Target:");
+  labelSandi.style.fontSize = "12px";
+
+  const boxSandi = buat("div", "game-sandi-box", ciphertext);
+
+  // Info Kunci sesuai level
+  const tampilKataKunci = stateGame.level === "Mudah"
+    ? kataKunci
+    : stateGame.level === "Sedang"
+      ? kataKunci[0] + "•".repeat(kataKunci.length - 2) + kataKunci.slice(-1)
+      : "??? (Terkunci)";
+
+  const gridPetunjuk = buat("div", "game-petunjuk-grid");
+  gridPetunjuk.innerHTML = `
+    <div class="game-petunjuk-item"><span>Kata Kunci (Caesar)</span><strong>${tampilKataKunci}</strong></div>
+    <div class="game-petunjuk-item"><span>Angka Gronsfeld</span><strong>${angka}</strong></div>
+    <div class="game-petunjuk-item"><span>Jumlah Rail</span><strong>${rail} baris</strong></div>
+    <div class="game-petunjuk-item"><span>Rarity Ikan</span><strong>${ikan.rarity}</strong></div>
+  `;
+
+  // Petunjuk tambahan bertahap
+  const daftarPetunjuk = [
+    `Lokasi tangkap ikan: ${ikan.lokasi}`,
+    `Panjang nama ikan: ${plaintext.length} karakter (${plaintext.includes(" ") ? "terdiri dari 2 kata" : "1 kata"})`,
+    `Huruf pertama & terakhir: "${plaintext[0]} ... ${plaintext.slice(-1)}"`
+  ];
+
+  const kotakClue = buat("div", "");
+  kotakClue.style.cssText = "display:grid;gap:4px;font-size:12px;color:var(--accent);";
+  for (let i = 0; i < stateGame.petunjukTerbuka; i++) {
+    const p = buat("div", "", `💡 Petunjuk ${i + 1}: ${daftarPetunjuk[i]}`);
+    kotakClue.append(p);
+  }
+
+  // Input Jawaban
+  const formTebak = buat("div", "");
+  formTebak.style.cssText = "display:grid;gap:8px;";
+  const inputTebak = buat("input", "");
+  inputTebak.placeholder = "Ketik tebakan nama ikan...";
+  inputTebak.autocomplete = "off";
+  inputTebak.disabled = stateGame.selesai;
+
+  const cekJawaban = () => {
+    const jawaban = inputTebak.value.trim().toUpperCase();
+    if (!jawaban) return;
+    if (jawaban === plaintext) {
+      const poin = Math.max(10, (stateGame.level === "Sulit" ? 50 : stateGame.level === "Sedang" ? 30 : 20) - stateGame.petunjukTerbuka * 5);
+      stateGame.skor += poin;
+      stateGame.streak += 1;
+      stateGame.selesai = true;
+      stateGame.pesan = { tipe: "benar", teks: `🎉 Benar! Jawabannya adalah ${ikan.nama} (+${poin} poin).` };
+    } else {
+      stateGame.streak = 0;
+      stateGame.pesan = { tipe: "salah", teks: `❌ Belum tepat! "${jawaban}" bukan nama ikannya. Coba lagi atau pakai petunjuk.` };
+    }
+    renderGameSandi();
+  };
+
+  inputTebak.addEventListener("keydown", e => {
+    if (e.key === "Enter") cekJawaban();
+  });
+
+  const barTombol = buat("div", "tombol");
+  if (!stateGame.selesai) {
+    const btnCek = buat("button", "utama", "Cek Tebakan");
+    btnCek.type = "button";
+    btnCek.addEventListener("click", cekJawaban);
+
+    const btnClue = buat("button", "", `Petunjuk (${stateGame.petunjukTerbuka}/${daftarPetunjuk.length})`);
+    btnClue.type = "button";
+    btnClue.disabled = stateGame.petunjukTerbuka >= daftarPetunjuk.length;
+    btnClue.addEventListener("click", () => {
+      if (stateGame.petunjukTerbuka < daftarPetunjuk.length) {
+        stateGame.petunjukTerbuka++;
+        renderGameSandi();
+      }
+    });
+
+    const btnKirimKeAlat = buat("button", "", "Uji di Dekriptor");
+    btnKirimKeAlat.type = "button";
+    btnKirimKeAlat.title = "Salin ciphertext & kunci yang diketahui ke panggung utama";
+    btnKirimKeAlat.addEventListener("click", () => {
+      $("teks").value = ciphertext;
+      if (stateGame.level === "Mudah") $("kata").value = kataKunci;
+      $("angka").value = angka;
+      $("rail").value = rail;
+      tandaiBasi();
+      if (stateGame.level === "Mudah") proses("dekripsi");
+    });
+
+    const btnMenyerah = buat("button", "", "Menyerah");
+    btnMenyerah.type = "button";
+    btnMenyerah.addEventListener("click", () => {
+      stateGame.streak = 0;
+      stateGame.selesai = true;
+      stateGame.pesan = {
+        tipe: "info",
+        teks: `Jawaban yang benar: ${ikan.nama} (${ikan.rarity} — ${ikan.lokasi}). Kata kunci Caesar: ${kataKunci}.`
+      };
+      renderGameSandi();
+    });
+
+    barTombol.append(btnCek, btnClue, btnKirimKeAlat, btnMenyerah);
+  } else {
+    const btnLanjut = buat("button", "utama", "Soal Berikutnya →");
+    btnLanjut.type = "button";
+    btnLanjut.addEventListener("click", () => {
+      buatSoalBaru();
+      renderGameSandi();
+    });
+    barTombol.append(btnLanjut);
+  }
+
+  formTebak.append(inputTebak, barTombol);
+  kartu.append(labelSandi, boxSandi, gridPetunjuk);
+  if (stateGame.petunjukTerbuka > 0) kartu.append(kotakClue);
+  if (stateGame.pesan) {
+    const fb = buat("div", `game-feedback ${stateGame.pesan.tipe}`, stateGame.pesan.teks);
+    kartu.append(fb);
+  }
+  kartu.append(formTebak);
+
+  wadah.append(header, skorBar, kartu);
+}
+
 renderKatalogIkan();
+renderGameSandi();
 
 ["kata", "angka", "rail"].forEach(id => $(id).addEventListener("input", () => sorotKunci(null)));
 
@@ -1088,6 +1312,7 @@ $("btnTutupPanel").addEventListener("click", () => aturPanel(false));
 $("tabProses").addEventListener("click", () => pilihTab("tabProses"));
 $("tabCatatan").addEventListener("click", () => pilihTab("tabCatatan"));
 $("tabIkan").addEventListener("click", () => pilihTab("tabIkan"));
+$("tabGame").addEventListener("click", () => pilihTab("tabGame"));
 
 // Smooth scroll menggunakan Lenis menuju panggung
 function jalankan(mode) {
