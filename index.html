@@ -4,8 +4,1274 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Enkripsi tiga lapis</title>
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enkripsi tiga lapis</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600&display=swap">
 <style>
+/* Biru cetak biru: yang menonjol cuma panggung huruf, sisanya tenang */
+:root {
+  --bg: #0a2352; --stage: #071a3f; --surface: #12336f; --ink: #eef6ff; --muted: #a3bfe8; --line: #2a4f94;
+  --accent: #6fe3ff; --accent-ink: #04204a; --mark: #173c7e; --bad: #ffb3aa;
+  --sans: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "Azeret Mono", ui-monospace, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); overflow-x: hidden; }
+* { font-variant-ligatures: none !important; } /* huruf sandi harus tampil satu per satu */
+h1, h2, h3, p { margin: 0; }
+h1 { font: 700 17px var(--mono); letter-spacing: -.02em; }
+h2 { font-size: 15px; font-weight: 600; }
+h3 { font-size: 14px; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+.atas { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 16px; border-bottom: 1px solid var(--line); }
+.atas p { margin-left: auto; font-size: 13px; color: var(--muted); }
+main { max-width: 1240px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
+.masukan, .kanan, #keluaran { display: grid; gap: 14px; min-width: 0; align-content: start; }
+label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; min-width: 0; }
+input, textarea { width: 100%; padding: 10px 12px; font: 14px/1.5 var(--mono); color: var(--ink); background: var(--stage); border: 1px solid var(--line); border-radius: 6px; }
+input:focus, textarea:focus { border-color: var(--accent); }
+textarea { min-height: 96px; resize: vertical; }
+.dua { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 10px; }
+.tombol { display: flex; flex-wrap: wrap; gap: 8px; }
+button { padding: 8px 16px; font: 600 13px var(--sans); color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; transition: border-color .2s; }
+button:hover { border-color: var(--accent); }
+button.utama { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.masukan .tombol button { flex: 1; padding-block: 11px; font-size: 14px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#galat { color: var(--bad); font-weight: 600; }
+
+/* panggung */
+.panggung { min-width: 0; background: var(--stage); border: 1px solid var(--line); border-radius: 12px; }
+.layar { overflow: auto; max-height: 460px; padding: 20px 8px 12px; }
+.kanvas { position: relative; margin: 0 auto; }
+.kanvas svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; stroke-width: 1; }
+.kanvas .rel { stroke: var(--line); opacity: 0; }
+.kanvas .nomor { stroke: none; font: 600 12px var(--mono); opacity: 0; }
+.kanvas .jalur { stroke: var(--accent); stroke-width: 1.5; opacity: 0; }
+.huruf { position: absolute; top: 0; left: 0; width: var(--sel); text-align: center; will-change: transform; }
+.huruf b { display: block; height: 30px; margin: 0 1px; font: 600 var(--besar)/27px var(--mono); background: var(--surface); border-bottom: 3px solid var(--warna, transparent); border-radius: 4px; transition: border-color .5s, color .5s; transform-style: preserve-3d; }
+.huruf small { display: block; height: 18px; font: 11px/18px var(--mono); color: var(--muted); }
+.huruf.baru b { color: var(--accent); }
+.huruf.spasi b { color: var(--muted); background: transparent; }
+
+.tahapan { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0 14px; list-style: none; counter-reset: tahap; }
+.tahapan li { flex: 1 1 auto; counter-increment: tahap; }
+.tahapan button { width: 100%; padding: 8px 2px 4px; text-align: left; color: var(--muted); border: 0; border-top: 3px solid var(--line); border-radius: 0; }
+.tahapan button::before { content: counter(tahap) ". "; }
+.tahapan button.lewat { border-top-color: var(--accent); }
+.tahapan button[aria-current="step"] { color: var(--ink); border-top-color: var(--accent); }
+.keterangan { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 14px 14px; }
+.keterangan p { flex: 1 1 260px; min-height: 3.1em; font-size: 14px; color: var(--muted); }
+.kepanjangan { padding: 24px; color: var(--muted); }
+#hasil { min-height: 76px; font: 600 20px/1.6 var(--mono); color: var(--accent); transition: opacity .25s; }
+.basi #hasil { opacity: .45; }
+
+/* panel rincian */
+.panel-kiri { position: fixed; top: 0; left: 0; z-index: 40; width: min(460px, 100vw); height: 100dvh; display: grid; grid-template-rows: auto auto 1fr; background: var(--stage); border-right: 1px solid var(--line); transform: translateX(-100%); visibility: hidden; }
+.panel-kiri.terbuka { visibility: visible; }
+@media (min-width: 1180px) { body.panel-terbuka main { margin-left: 460px; } body.panel-terbuka .atas { padding-left: 476px; } body.panel-terbuka .atas p { display: none; } }
+.kepala-panel { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.bilah-tab { display: flex; gap: 20px; padding: 0 16px; border-bottom: 1px solid var(--line); }
+.tombol-tab { padding: 10px 0; color: var(--muted); border: 0; border-bottom: 2px solid transparent; border-radius: 0; }
+.tombol-tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.isi-panel { overflow-y: auto; padding: 16px; }
+.daftar-ringkas { display: grid; gap: 16px; font-size: 14px; }
+.kartu-info { display: grid; gap: 4px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.tahap { display: grid; gap: 10px; min-width: 0; padding-top: 16px; border-top: 1px solid var(--line); }
+.tahap:first-child { padding-top: 0; border-top: 0; }
+.teks { padding: 9px 11px; background: var(--mark); border-radius: 6px; }
+.gulung { overflow-x: auto; }
+.abjad { display: grid; grid-template-columns: repeat(13, 1fr); gap: 2px; font: 12px var(--mono); text-align: center; }
+.abjad div, .geser div { display: grid; border: 1px solid var(--line); border-radius: 3px; }
+.abjad b, .geser b { color: var(--accent); }
+.geser { display: flex; flex-wrap: wrap; gap: 2px; font: 12px var(--mono); text-align: center; }
+.geser div { min-width: 32px; padding: 2px; }
+.geser small { color: var(--muted); }
+.zigzag:not(.kanvas) { display: grid; width: max-content; font: 12px var(--mono); text-align: center; }
+.zigzag:not(.kanvas) span { width: 20px; line-height: 24px; background: var(--mark); border-radius: 3px; }
+
+/* menu samping */
+.tombol-ikon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 0; }
+.tombol-ikon:hover, .item:hover { background: var(--mark); }
+.tirai { position: fixed; inset: 0; z-index: 50; background: rgba(2, 10, 28, .65); opacity: 0; }
+.menu-samping { position: fixed; top: 0; bottom: 0; left: 0; z-index: 60; width: 260px; max-width: 85vw; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; padding: 12px 10px; background: var(--stage); border-right: 1px solid var(--line); transform: translateX(-100%); }
+.menu-kepala { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; }
+.menu-kepala strong { font: 700 15px var(--mono); }
+.item { display: flex; flex-shrink: 0; align-items: center; gap: 14px; width: 100%; min-height: 40px; padding: 8px 10px; font: 400 14px var(--sans); color: var(--ink); text-align: left; text-decoration: none; border: 0; border-radius: 6px; }
+.item.aktif, .item.aktif:hover { color: var(--accent-ink); background: var(--accent); font-weight: 600; }
+.bulat { display: grid; place-items: center; flex: none; width: 20px; height: 20px; font: 600 12px var(--mono); border: 1px solid currentColor; border-radius: 3px; }
+.menu-samping hr { width: 100%; margin: 8px 0; border: 0; border-top: 1px solid var(--line); }
+.menu-samping h2 { padding: 4px 10px; font-size: 12px; color: var(--muted); }
+@media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); padding: 16px; } .atas p { display: none; } .layar { padding-inline: 4px; } }
+@media (max-width: 600px) { .tahapan button { min-height: 40px; text-align: center; } .tahapan button:not([aria-current="step"]) { font-size: 0; } .tahapan button::before { font-size: 13px; } .tahapan button:not([aria-current="step"])::before { content: counter(tahap); } .tahapan li:has([aria-current="step"]) { flex: 3 1 auto; } .tahapan li { flex: 1 1 0; } .keterangan p { min-height: 4.7em; } }
+
+.ikan-kontrol { display: grid; gap: 8px; margin-top: 8px; }
+.ikan-cari { width: 100%; padding: 8px 10px; font: 13px var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+.ikan-filter { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip-rarity { padding: 4px 8px; font-size: 11px; font-weight: 600; border-radius: 99px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+.chip-rarity.aktif { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.ikan-list { display: grid; gap: 8px; margin-top: 10px; }
+.ikan-card { display: grid; gap: 6px; padding: 10px 12px; background: var(--mark); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; transition: border-color .2s, transform .15s; }
+.ikan-card:hover { border-color: var(--accent); }
+.ikan-atas { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ikan-judul { font: 700 14px var(--sans); color: var(--ink); }
+.badge-rarity { padding: 2px 8px; border-radius: 99px; font: 700 10px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+.r-common { background: rgba(163, 191, 232, .18); color: #cbd5e1; border: 1px solid rgba(163, 191, 232, .35); }
+.r-uncommon { background: rgba(74, 222, 128, .16); color: #86efac; border: 1px solid rgba(74, 222, 128, .4); }
+.r-rare { background: rgba(56, 189, 248, .18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, .45); }
+.r-epic { background: rgba(192, 132, 252, .18); color: #d8b4fe; border: 1px solid rgba(192, 132, 252, .45); }
+.r-legendary { background: rgba(250, 204, 21, .18); color: #fde047; border: 1px solid rgba(250, 204, 21, .45); }
+.r-mythic { background: rgba(248, 113, 113, .2); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .5); }
+.r-secret { background: rgba(45, 212, 191, .22); color: #5eead4; border: 1px solid #2dd4bf; box-shadow: 0 0 10px rgba(45, 212, 191, .2); }
+.ikan-lokasi { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.ikan-lokasi svg { width: 14px; height: 14px; color: var(--accent); }
+.ikan-hint { font-size: 11px; color: var(--muted); opacity: .8; }
+
+.tenggelam-scroll {
+  will-change: transform, opacity, filter;
+}
+.menu-samping .item,
+.menu-samping h2,
+.menu-samping hr {
+  will-change: transform, opacity;
+}
+</style>
+</head>
+<body>
+
+<header class="atas">
+  <button type="button" class="tombol-ikon" id="btnMenu" aria-label="Buka menu" aria-expanded="false" aria-controls="menuSamping"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <h1>Enkripsi tiga lapis</h1>
+  <p>Caesar monoalphabetic, Gronsfeld, rail fence. Dihitung di browser kamu.</p>
+</header>
+<div class="tirai" id="tirai" hidden></div>
+<nav class="menu-samping" id="menuSamping" aria-label="Menu utama" inert>
+  <div class="menu-kepala">
+    <button type="button" class="tombol-ikon" id="btnTutupMenu" aria-label="Tutup menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <strong>Enkripsi tiga lapis</strong>
+  </div>
+  <button type="button" class="item" data-aksi="beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Beranda</button>
+  <button type="button" class="item" data-aksi="proses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 5-9 5-9-5zM3 14l9 5 9-5"/></svg>Proses tiap tahap</button>
+  <button type="button" class="item" data-aksi="catatan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg>Catatan algoritma</button>
+  <button type="button" class="item" data-aksi="ikan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c4-5 10-5 15 0-5 5-11 5-15 0zM18 12l3-3v6z"/></svg>Katalog Ikan (Fish It!)</button>
+
+  <hr>
+  <h2>Contoh kunci Fish It!</h2>
+  <button type="button" class="item" data-kunci="AROWANA,2468,4"><span class="bulat">A</span>Arowana</button>
+  <button type="button" class="item" data-kunci="CLOWNFISH,1357,5"><span class="bulat">C</span>Clownfish</button>
+  <button type="button" class="item" data-kunci="MEGALODON,9021,6"><span class="bulat">M</span>Megalodon</button>
+  <hr>
+  <a class="item" href="https://github.com/vfebrian-anugrah/super-enkripsi" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg>Kode di GitHub</a>
+</nav>
+
+<main>
+  <section class="masukan" aria-label="Input">
+    <label>Teks (plaintext atau ciphertext)
+      <textarea id="teks" spellcheck="false">Tugas Kriptografi</textarea>
+    </label>
+    <label>Kata kunci <input id="kata" value="kunci" autocomplete="off"></label>
+    <div class="dua">
+      <label>Angka Gronsfeld <input id="angka" value="9789" inputmode="numeric" autocomplete="off"></label>
+      <label>Jumlah rail <input id="rail" value="5" inputmode="numeric" autocomplete="off"></label>
+    </div>
+    <div class="tombol">
+      <button type="button" class="utama" id="btnEnkripsi">Enkripsi</button>
+      <button type="button" id="btnDekripsi">Dekripsi</button>
+    </div>
+    <p id="galat" role="alert" hidden></p>
+  </section>
+
+  <div class="kanan" id="kanan">
+    <section class="panggung" id="panggung" aria-label="Visual tiap tahap">
+      <p class="kepanjangan" id="kepanjangan" hidden></p>
+      <div id="isiPanggung">
+        <div class="layar" id="layar" data-lenis-prevent><div class="kanvas" id="kanvas" aria-hidden="true"></div></div>
+        <ol class="tahapan" id="tahapan"></ol>
+        <div class="keterangan">
+          <p id="penjelasan" aria-live="polite"></p>
+          <div class="tombol">
+            <button type="button" id="btnUlang">Putar animasi</button>
+            <button type="button" id="btnRincian">Lihat rincian</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="keluaran" aria-label="Hasil">
+      <label><span id="judulHasil">Ciphertext</span>
+        <textarea id="hasil" rows="2" readonly></textarea>
+      </label>
+      <p class="muted" id="catatan" hidden>Input sudah berubah. Tekan Enkripsi atau Dekripsi lagi.</p>
+      <div class="tombol">
+        <button type="button" id="btnSalin">Salin hasil</button>
+        <button type="button" id="btnPakai">Pakai sebagai teks input</button>
+      </div>
+      <details open style="margin-top:6px;background:var(--stage);border:1px solid var(--line);border-radius:10px;padding:14px 16px;">
+        <summary style="cursor:pointer;font-weight:600;font-size:14px;color:var(--accent);">Proses Tiap Tahap &amp; Penjelasan Rinci Enkripsi / Dekripsi</summary>
+        <div id="ringkasanCaraKerja" style="margin-top:12px;font-size:13px;color:var(--muted);display:grid;gap:12px;"></div>
+        <div id="prosesBawah" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line);display:grid;gap:18px;"></div>
+      </details>
+    </section>
+  </div>
+</main>
+
+<aside class="panel-kiri" id="panelKiri" aria-label="Panel tab rincian" data-lenis-prevent>
+  <div class="kepala-panel">
+    <h2>Rincian &amp; Catatan</h2>
+    <button type="button" class="kecil" id="btnTutupPanel">Sembunyikan</button>
+  </div>
+
+  <div class="bilah-tab" role="tablist">
+    <button type="button" role="tab" class="tombol-tab" id="tabProses" aria-selected="true" aria-controls="panelProses">
+      Proses tiap tahap
+    </button>
+    <button type="button" role="tab" class="tombol-tab" id="tabCatatan" aria-selected="false" aria-controls="panelCatatan">
+      Catatan algoritma
+    </button>
+    <button type="button" role="tab" class="tombol-tab" id="tabIkan" aria-selected="false" aria-controls="panelIkan">
+      Katalog Ikan
+    </button>
+  </div>
+
+  <div class="isi-panel">
+    <div class="isi-tab" id="panelProses" role="tabpanel" aria-labelledby="tabProses">
+      <div id="daftarTahap" style="display:grid;gap:20px;min-width:0"></div>
+      <div id="penjelasanRumus" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line);display:grid;gap:10px;"></div>
+    </div>
+
+    <div class="isi-tab" id="panelIkan" role="tabpanel" aria-labelledby="tabIkan" hidden>
+      <div class="daftar-ringkas" id="kontenIkanAz"></div>
+    </div>
+
+    <div class="isi-tab" id="panelCatatan" role="tabpanel" aria-labelledby="tabCatatan" hidden>
+      <div class="daftar-ringkas">
+        <div class="kartu-info">
+          <h3>Cara Mendapatkan Hasil Enkripsi (Plaintext &rarr; Ciphertext)</h3>
+          <p class="muted">Enkripsi dilakukan secara berurutan melalui 3 lapis pengamanan:</p>
+          <ol class="muted" style="padding-left:18px;margin:6px 0 0;display:grid;gap:6px;">
+            <li><strong>Lapis 1 &mdash; Caesar Monoalphabetic:</strong> Ambil huruf unik dari <em>Kata Kunci</em> (tanpa duplikat), lalu lanjutkan dengan sisa huruf A&ndash;Z yang belum terpakai untuk membentuk tabel substitusi 26 huruf. Setiap huruf pada teks asli diganti dengan huruf pasangannya pada tabel tersebut.</li>
+            <li><strong>Lapis 2 &mdash; Gronsfeld Cipher:</strong> Hasil dari Lapis 1 digeser <strong>maju</strong> di alfabet sesuai urutan digit pada <em>Angka Gronsfeld</em> (diulang terus sepanjang teks). Rumus: <code class="mono">(PosisiHuruf + DigitKunci) mod 26</code>. Spasi, angka, dan tanda baca tidak ikut digeser.</li>
+            <li><strong>Lapis 3 &mdash; Rail Fence Cipher:</strong> Hasil dari Lapis 2 ditulis membentuk pola <strong>zigzag</strong> turun-naik sebanyak baris <em>Jumlah Rail</em>. Setelah semua karakter tertulis, hasilnya dibaca mendatar <strong>baris per baris dari baris teratas ke terbawah</strong> untuk menghasilkan <em>Ciphertext</em> akhir.</li>
+          </ol>
+        </div>
+
+        <div class="kartu-info">
+          <h3>Cara Mendapatkan Hasil Dekripsi (Ciphertext &rarr; Plaintext)</h3>
+          <p class="muted">Dekripsi membalik urutan proses dari Lapis 3 kembali ke Lapis 1 dengan kunci yang sama persis:</p>
+          <ol class="muted" style="padding-left:18px;margin:6px 0 0;display:grid;gap:6px;">
+            <li><strong>Langkah 1 &mdash; Balik Rail Fence:</strong> Hitung panjang teks sandi dan petakan jalur zigzag sesuai <em>Jumlah Rail</em> untuk mengetahui berapa karakter di tiap baris. Isi karakter <em>Ciphertext</em> ke masing-masing baris, lalu baca mengikuti arah <strong>zigzag dari kiri ke kanan</strong>.</li>
+            <li><strong>Langkah 2 &mdash; Balik Gronsfeld:</strong> Setiap huruf hasil langkah pertama digeser <strong>mundur</strong> sesuai urutan digit <em>Angka Gronsfeld</em>. Rumus: <code class="mono">(PosisiHuruf &minus; DigitKunci + 26) mod 26</code>.</li>
+            <li><strong>Langkah 3 &mdash; Balik Caesar Monoalphabetic:</strong> Susun kembali tabel alfabet sandi dari <em>Kata Kunci</em>, lalu cari posisi setiap huruf pada baris sandi dan kembalikan ke huruf alfabet normal (A&ndash;Z) untuk mendapatkan <em>Plaintext</em> asli.</li>
+          </ol>
+        </div>
+
+        <div class="kartu-info" style="border-bottom:0;padding-bottom:0;">
+          <h3>Ringkasan Urutan Lapisan</h3>
+          <p class="mono" style="font-size:12px;background:var(--mark);padding:8px 10px;border-radius:6px;">Enkripsi : Teks &rarr; Caesar &rarr; Gronsfeld (+) &rarr; Rail Fence &rarr; Sandi&#10;Dekripsi : Sandi &rarr; Balik Rail &rarr; Gronsfeld (&minus;) &rarr; Balik Caesar &rarr; Teks</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- GSAP & Lenis -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
+
+<script type="module">
+// Motion (Vanilla JS) untuk entrance halaman & interaksi pegas tombol
+import { animate, stagger } from "https://cdn.jsdelivr.net/npm/motion@12.4.7/+esm";
+
+const tanpaGerak = matchMedia("(prefers-reduced-motion: reduce)");
+
+// --- INISIALISASI LENIS (Smooth Scroll) ---
+const lenis = new Lenis({
+  duration: 1.15,
+  easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+  smoothWheel: true
+});
+
+// Sinkronisasi Lenis dengan GSAP Ticker
+gsap.ticker.add(time => {
+  lenis.raf(time * 1000);
+});
+gsap.ticker.lagSmoothing(0);
+
+// --- ANIMASI ENTRANCE & INTERAKSI DENGAN MOTION ---
+if (!tanpaGerak.matches) {
+  animate(
+    ".atas, .masukan > *, .panggung, #keluaran",
+    { opacity: [0, 1], y: [14, 0] },
+    { duration: 0.55, delay: stagger(0.05), ease: [0.22, 1, 0.36, 1] }
+  );
+}
+
+// Efek pegas (spring) saat tombol ditekan
+document.querySelectorAll("button").forEach(btn => {
+  btn.addEventListener("pointerdown", () => {
+    if (!tanpaGerak.matches) animate(btn, { scale: 0.96 }, { type: "spring", stiffness: 500, damping: 25 });
+  });
+  const pulih = () => {
+    if (!tanpaGerak.matches) animate(btn, { scale: 1 }, { type: "spring", stiffness: 400, damping: 20 });
+  };
+  btn.addEventListener("pointerup", pulih);
+  btn.addEventListener("pointerleave", pulih);
+});
+
+// --- ALGORITMA ---
+const ABJAD = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const hurufLatin = c => /^[A-Za-z]$/.test(c);
+
+function buatAbjadSandi(kataKunci) {
+  const semua = [...(kataKunci.toUpperCase() + ABJAD)].filter(c => ABJAD.includes(c));
+  return [...new Set(semua)].join("");
+}
+
+function gantiHuruf(teks, asal, tujuan) {
+  return [...teks].map(c => {
+    if (!hurufLatin(c)) return c;
+    const baru = tujuan[asal.indexOf(c.toUpperCase())];
+    return c === c.toUpperCase() ? baru : baru.toLowerCase();
+  }).join("");
+}
+
+function gronsfeld(teks, kunci, arah) {
+  let i = 0;
+  return [...teks].map(c => {
+    if (!hurufLatin(c)) return c;
+    const awal = c <= "Z" ? 65 : 97;
+    const geser = Number(kunci[i++ % kunci.length]) * arah;
+    return String.fromCharCode((c.charCodeAt(0) - awal + geser + 26) % 26 + awal);
+  }).join("");
+}
+
+function barisRail(i, rail) {
+  const periode = 2 * (rail - 1);
+  return Math.min(i % periode, periode - (i % periode));
+}
+
+function urutanRail(panjang, rail) {
+  return Array.from({ length: panjang }, (_, i) => i)
+    .sort((a, b) => barisRail(a, rail) - barisRail(b, rail));
+}
+
+function railEnkripsi(teks, rail) {
+  const huruf = [...teks];
+  return urutanRail(huruf.length, rail).map(i => huruf[i]).join("");
+}
+
+function railDekripsi(teks, rail) {
+  const huruf = [...teks];
+  const hasil = new Array(huruf.length);
+  urutanRail(huruf.length, rail).forEach((posisi, n) => { hasil[posisi] = huruf[n]; });
+  return hasil.join("");
+}
+
+function enkripsi(teks, kata, angka, rail) {
+  const t1 = gantiHuruf(teks, ABJAD, buatAbjadSandi(kata));
+  const t2 = gronsfeld(t1, angka, 1);
+  return [t1, t2, railEnkripsi(t2, rail)];
+}
+
+function dekripsi(teks, kata, angka, rail) {
+  const t1 = railDekripsi(teks, rail);
+  const t2 = gronsfeld(t1, angka, -1);
+  return [t1, t2, gantiHuruf(t2, buatAbjadSandi(kata), ABJAD)];
+}
+
+// --- TAMPILAN ---
+const $ = id => document.getElementById(id);
+
+function buat(tag, kelas, isi) {
+  const el = document.createElement(tag);
+  if (kelas) el.className = kelas;
+  if (isi !== undefined) el.textContent = isi;
+  return el;
+}
+
+function tabelAbjad(asal, tujuan) {
+  const kotak = buat("div", "abjad");
+  [...asal].forEach((h, i) => {
+    const sel = buat("div");
+    sel.append(buat("span", "", h), buat("b", "", tujuan[i]));
+    kotak.append(sel);
+  });
+  return kotak;
+}
+
+function tabelGeser(masuk, keluar, angka, tanda) {
+  const kotak = buat("div", "geser");
+  const huruf = [...masuk], baru = [...keluar];
+  let n = 0;
+  for (let i = 0; i < huruf.length && n < 12; i++) {
+    if (!hurufLatin(huruf[i])) continue;
+    const sel = buat("div");
+    sel.append(buat("span", "", huruf[i]),
+               buat("small", "", tanda + angka[n % angka.length]),
+               buat("b", "", baru[i]));
+    kotak.append(sel);
+    n++;
+  }
+  return kotak;
+}
+
+function polaZigzag(teks, rail) {
+  const pembungkus = buat("div", "gulung");
+  const kisi = buat("div", "zigzag");
+  [...teks].slice(0, 40).forEach((c, i) => {
+    const sel = buat("span", "", c === " " ? "␣" : c === "\n" ? "↵" : c);
+    sel.style.gridColumn = i + 1;
+    sel.style.gridRow = barisRail(i, rail) + 1;
+    kisi.append(sel);
+  });
+  pembungkus.append(kisi);
+  return pembungkus;
+}
+
+function blok(judul, keterangan, gambar, hasil) {
+  const el = buat("div", "tahap");
+  el.append(buat("h3", "", judul));
+  if (keterangan) el.append(buat("p", "muted", keterangan));
+  el.append(gambar, buat("div", "teks mono", hasil));
+  return el;
+}
+
+// --- PANGGUNG DENGAN GSAP ---
+const WARNA_RAIL = ["#6fe3ff", "#ffffff", "#7c9dff", "#5ff0b8", "#ffd87a"];
+const MAKS_VISUAL = 120;
+let adegan = null, tahapKe = 0, antrean = [];
+
+function susunAdegan(enk, teks, kata, angka, rail) {
+  const awal = [...teks];
+  const urut = urutanRail(awal.length, rail);
+  const digit = huruf => { let n = 0; return huruf.map(c => hurufLatin(c) ? angka[n++ % angka.length] : ""); };
+  const sebelum = (lama, baru) => lama !== baru ? lama : "";
+
+  if (enk) {
+    const [s1, s2] = enkripsi(teks, kata, angka, rail).map(x => [...x]);
+    const d = digit(s1), dibaca = [];
+    urut.forEach((posisi, k) => { dibaca[posisi] = k; });
+    return {
+      rail, zigzag: 3,
+      token: awal.map((c, i) => {
+        const r = barisRail(i, rail);
+        return [
+          { h: c, k: i },
+          { h: s1[i], k: i, c: sebelum(c, s1[i]), baru: c !== s1[i] },
+          { h: s2[i], k: i, c: d[i] && "+" + d[i], baru: s1[i] !== s2[i] },
+          { h: s2[i], k: i, r, rail: r },
+          { h: s2[i], k: dibaca[i], rail: r }
+        ];
+      }),
+      langkah: [
+        ["Teks", "Teks aslimu, satu kotak untuk tiap karakter."],
+        ["Caesar", `Tiap huruf diganti memakai alfabet sandi dari kata kunci ${kata.toUpperCase()}. Huruf kecil di bawah kotak adalah huruf sebelumnya.`],
+        ["Gronsfeld", `Tiap huruf digeser maju sesuai angka ${angka}, berulang. Spasi dan angka tidak ikut digeser.`],
+        ["Zigzag", `Rail fence: karakter disusun zigzag pada ${rail} baris.`],
+        ["Ciphertext", "Dibaca baris per baris dari atas. Warna garis bawah menunjukkan asal barisnya."]
+      ]
+    };
+  }
+  const [s1, s2, s3] = dekripsi(teks, kata, angka, rail).map(x => [...x]);
+  const d = digit(s1);
+  return {
+    rail, zigzag: 1,
+    token: awal.map((c, j) => {
+      const z = urut[j], r = barisRail(z, rail);
+      return [
+        { h: c, k: j, rail: r },
+        { h: c, k: z, r, rail: r },
+        { h: c, k: z, r, rail: r },
+        { h: s2[z], k: z, c: d[z] && "−" + d[z], baru: s1[z] !== s2[z] },
+        { h: s3[z], k: z, c: sebelum(s2[z], s3[z]), baru: s2[z] !== s3[z] }
+      ];
+    }),
+    langkah: [
+      ["Teks sandi", "Teks sandi yang mau dibuka. Warna menunjukkan baris tujuan tiap karakter."],
+      ["Susun zigzag", `Karakter dikembalikan ke pola zigzag ${rail} baris, diisi baris per baris.`],
+      ["Baca zigzag", "Dibaca mengikuti zigzag dari kiri ke kanan."],
+      ["Balik Gronsfeld", `Tiap huruf digeser mundur sesuai angka ${angka}.`],
+      ["Plaintext", `Alfabet sandi dari kata kunci ${kata.toUpperCase()} dikembalikan. Pesan aslinya muncul lagi.`]
+    ]
+  };
+}
+
+function gambarPanggung() {
+  const layar = $("layar"), kanvas = $("kanvas");
+  const panjang = adegan.token.length;
+  const baris = Math.max(1, Math.min(adegan.rail, panjang));
+  const tepi = layar.clientWidth < 520 ? 16 : 30;
+  const sel = Math.max(14, Math.min(38, Math.floor((layar.clientWidth - tepi - 20) / panjang)));
+  const dasar = layar.clientWidth < 520 ? 190 : 240;
+  const tinggiBaris = Math.max(30, Math.min(48, dasar / baris));
+  const lebar = tepi + sel * panjang, tinggi = Math.max(dasar, tinggiBaris * baris);
+  const atas = (tinggi - tinggiBaris * baris) / 2;
+  Object.assign(adegan, { sel, tepi, tinggiBaris, atas, tengah: (tinggi - 30) / 2, lebarLayar: layar.clientWidth });
+  kanvas.style.width = lebar + "px";
+  kanvas.style.height = tinggi + "px";
+  kanvas.style.setProperty("--sel", sel + "px");
+  kanvas.style.setProperty("--besar", Math.max(11, Math.min(19, sel * .62)) + "px");
+
+  const gambar = (tag, atribut) => {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.entries(atribut).forEach(([n, v]) => el.setAttribute(n, v));
+    return el;
+  };
+  const svg = gambar("svg", {});
+  const tengahBaris = r => atas + r * tinggiBaris + tinggiBaris / 2;
+  for (let r = 0; r < baris; r++) {
+    const y = tengahBaris(r);
+    const nomor = gambar("text", { class: "nomor", x: 2, y: y + 4, fill: WARNA_RAIL[r % WARNA_RAIL.length] });
+    nomor.textContent = r + 1;
+    svg.append(gambar("line", { class: "rel", x1: tepi, x2: lebar, y1: y, y2: y }), nomor);
+  }
+  const titik = adegan.token.map(t => t[adegan.zigzag]).sort((a, b) => a.k - b.k)
+    .map(t => `${tepi + t.k * sel + sel / 2},${tengahBaris(t.r)}`);
+  const jalur = gambar("path", { class: "jalur", d: "M" + titik.join(" L") });
+  svg.append(jalur);
+
+  adegan.el = adegan.token.map(() => {
+    const el = buat("span", "huruf");
+    el.append(buat("b"), buat("small"));
+    return el;
+  });
+  kanvas.replaceChildren(svg, ...adegan.el);
+
+  // Set panjang path SVG untuk animasi strokeDashoffset GSAP
+  const totalLen = jalur.getTotalLength ? jalur.getTotalLength() : 1000;
+  gsap.set(jalur, { strokeDasharray: totalLen, strokeDashoffset: totalLen, opacity: 0 });
+}
+
+function keTahap(n, instan = false) {
+  tahapKe = n;
+  const { token, el, sel, tepi, tinggiBaris, atas, tengah, zigzag, langkah } = adegan;
+  const durasi = instan ? 0 : 1.15;
+  const jeda = instan ? 0 : Math.min(0.032, 0.75 / token.length);
+
+  el.forEach((kotak, i) => {
+    const t = token[i][n];
+    const targetX = tepi + t.k * sel;
+    const targetY = t.r === undefined ? tengah : atas + t.r * tinggiBaris + tinggiBaris / 2 - 15;
+
+    gsap.killTweensOf(kotak);
+    gsap.to(kotak, {
+      x: targetX,
+      y: targetY,
+      duration: durasi,
+      delay: t.k * jeda,
+      ease: "power3.inOut"
+    });
+
+    const b = kotak.firstChild;
+    const huruf = t.h === " " ? "␣" : t.h === "\n" ? "↵" : t.h;
+    if (b.textContent !== huruf) {
+      const lama = b.textContent;
+      b.textContent = huruf;
+      if (lama && !instan) {
+        gsap.fromTo(b,
+          { rotationX: 90, opacity: 0.4 },
+          { rotationX: 0, opacity: 1, duration: 0.65, delay: t.k * jeda, ease: "back.out(1.7)" }
+        );
+      }
+    }
+    kotak.classList.toggle("spasi", t.h === " " || t.h === "\n");
+    kotak.classList.toggle("baru", Boolean(t.baru));
+    kotak.style.setProperty("--warna", t.rail === undefined ? "transparent" : WARNA_RAIL[t.rail % WARNA_RAIL.length]);
+    kotak.lastChild.textContent = t.c || "";
+  });
+
+  // Animasi rel & jalur zigzag menggunakan GSAP
+  const isZigzag = n === zigzag;
+  const rels = $("kanvas").querySelectorAll(".rel, .nomor");
+  const jalur = $("kanvas").querySelector(".jalur");
+  const totalLen = jalur?.getTotalLength ? jalur.getTotalLength() : 1000;
+
+  gsap.to(rels, { opacity: isZigzag ? 1 : 0, duration: instan ? 0 : 0.6 });
+  if (jalur) {
+    gsap.killTweensOf(jalur);
+    if (isZigzag) {
+      gsap.to(jalur, {
+        opacity: 0.65,
+        strokeDashoffset: 0,
+        duration: instan ? 0 : 1.9,
+        delay: instan ? 0 : 0.9,
+        ease: "power2.inOut"
+      });
+    } else {
+      gsap.to(jalur, {
+        opacity: 0,
+        strokeDashoffset: totalLen,
+        duration: instan ? 0 : 0.25
+      });
+    }
+  }
+
+  [...$("tahapan").children].forEach((li, i) => {
+    li.firstChild.classList.toggle("lewat", i < n);
+    li.firstChild.setAttribute("aria-current", i === n ? "step" : "false");
+  });
+
+  // Transisi teks penjelasan
+  const elPenjelasan = $("penjelasan");
+  if (elPenjelasan.textContent !== langkah[n][1]) {
+    elPenjelasan.textContent = langkah[n][1];
+    if (!instan) {
+      gsap.fromTo(elPenjelasan, { opacity: 0, y: 4 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" });
+    }
+  }
+}
+
+function lompat(n) {
+  keTahap(n, true);
+}
+
+function berhenti() {
+  antrean.forEach(clearTimeout);
+  antrean = [];
+}
+
+function putar(diminta) {
+  berhenti();
+  if (!adegan) return;
+  if (tanpaGerak.matches && diminta !== true) return lompat(4);
+  lompat(0);
+  let waktu = 0;
+  for (let n = 1; n <= 4; n++) {
+    waktu += n === 1 ? 1500 : n - 1 === adegan.zigzag ? 4600 : 3200;
+    antrean.push(setTimeout(() => keTahap(n, false), waktu));
+  }
+}
+
+function pasangPanggung(enk, teks, kata, angka, rail) {
+  berhenti();
+  const panjang = [...teks].length;
+  const muat = panjang <= MAKS_VISUAL;
+  $("kepanjangan").hidden = muat;
+  $("isiPanggung").hidden = !muat;
+  if (!muat) {
+    adegan = null;
+    $("kepanjangan").textContent = `Visual hanya untuk teks sampai ${MAKS_VISUAL} karakter (teksmu ${panjang}). Hasil di bawah tetap lengkap.`;
+    return;
+  }
+  adegan = susunAdegan(enk, teks, kata, angka, rail);
+  $("tahapan").replaceChildren(...adegan.langkah.map(([nama], n) => {
+    const li = buat("li"), tombol = buat("button", "", nama);
+    tombol.type = "button";
+    tombol.addEventListener("click", () => { berhenti(); keTahap(n, false); });
+    li.append(tombol);
+    return li;
+  }));
+  gambarPanggung();
+  putar();
+}
+
+new ResizeObserver(() => {
+  const lebar = $("layar").clientWidth;
+  if (!adegan || !lebar || lebar === adegan.lebarLayar) return;
+  gambarPanggung();
+  lompat(tahapKe);
+}).observe($("layar"));
+
+function galat(pesan) {
+  $("galat").textContent = pesan;
+  $("galat").hidden = !pesan;
+}
+
+// --- PANEL RINCIAN & MENU SAMPING DENGAN GSAP ---
+function aturPanel(buka) {
+  const panel = $("panelKiri");
+  const durasi = tanpaGerak.matches ? 0 : 0.35;
+  document.body.classList.toggle("panel-terbuka", buka);
+
+  if (buka) {
+    panel.classList.add("terbuka");
+    gsap.to(panel, { x: "0%", duration: durasi, ease: "power3.out" });
+    gsap.fromTo("#daftarTahap .tahap",
+      { opacity: 0, y: 12 },
+      { opacity: 1, y: 0, duration: 0.4, stagger: 0.08, ease: "power2.out" }
+    );
+  } else {
+    gsap.to(panel, {
+      x: "-100%",
+      duration: durasi,
+      ease: "power3.in",
+      onComplete: () => panel.classList.remove("terbuka")
+    });
+  }
+}
+
+function pilihTab(idTab) {
+  const tabs = [
+    ["tabProses", "panelProses"],
+    ["tabCatatan", "panelCatatan"],
+    ["tabIkan", "panelIkan"]
+  ];
+  tabs.forEach(([tombolId, panelId]) => {
+    const aktif = tombolId === idTab;
+    $(tombolId).setAttribute("aria-selected", String(aktif));
+    $(panelId).hidden = !aktif;
+    if (aktif && !tanpaGerak.matches) {
+      gsap.fromTo($(panelId), { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.25 });
+    }
+  });
+}
+
+function proses(mode) {
+  const teks = $("teks").value;
+  const kata = $("kata").value;
+  const angka = $("angka").value.trim();
+  const railTeks = $("rail").value.trim();
+
+  let pesan = "";
+  if (!teks) pesan = "Teksnya masih kosong.";
+  else if (![...kata].some(hurufLatin)) pesan = "Kunci 1 harus punya minimal satu huruf.";
+  else if (!/^[0-9]+$/.test(angka)) pesan = "Kunci 2 diisi angka saja, contoh: 9789.";
+  else if (!/^[0-9]+$/.test(railTeks) || Number(railTeks) < 2) pesan = "Kunci 3 diisi angka 2 atau lebih.";
+  galat(pesan);
+  $("kanan").hidden = Boolean(pesan);
+  $("panelProses").hidden = Boolean(pesan) || $("tabProses").getAttribute("aria-selected") !== "true";
+  if (pesan) return;
+
+  const rail = Number(railTeks);
+  const enk = mode === "enkripsi";
+  $("btnEnkripsi").classList.toggle("utama", enk);
+  $("btnDekripsi").classList.toggle("utama", !enk);
+  const [t1, t2, t3] = (enk ? enkripsi : dekripsi)(teks, kata, angka, rail);
+  const sandi = buatAbjadSandi(kata);
+  pasangPanggung(enk, teks, kata, angka, rail);
+
+  const caesar = blok(
+    enk ? "Caesar monoalphabetic" : "Balik Caesar monoalphabetic",
+    "",
+    enk ? tabelAbjad(ABJAD, sandi) : tabelAbjad(sandi, ABJAD),
+    enk ? t1 : t3);
+  const geser = blok(
+    enk ? "Gronsfeld" : "Balik Gronsfeld",
+    "",
+    tabelGeser(t1, t2, angka, enk ? "+" : "−"),
+    t2);
+  const zigzag = blok(
+    enk ? "Rail fence" : "Balik rail fence",
+    "",
+    polaZigzag(enk ? t2 : t1, rail),
+    enk ? t3 : t1);
+
+  const urutan = enk ? [caesar, geser, zigzag] : [zigzag, geser, caesar];
+  urutan.forEach((el, i) => { el.firstChild.textContent = (i + 1) + ". " + el.firstChild.textContent; });
+  $("daftarTahap").replaceChildren(...urutan);
+
+  const kotakRumus = $("penjelasanRumus");
+  if (kotakRumus) {
+    kotakRumus.innerHTML = "";
+    const judulRumus = buat("h3", "", enk ? "Bagaimana hasil enkripsi di atas didapatkan?" : "Bagaimana hasil dekripsi di atas didapatkan?");
+    const daftarLangkah = buat("ol", "muted");
+    daftarLangkah.style.cssText = "padding-left:18px;margin:0;display:grid;gap:8px;font-size:13px;";
+
+    if (enk) {
+      daftarLangkah.innerHTML = `
+        <li><strong>Tahap 1 (Caesar Monoalphabetic):</strong> Kata kunci <code class="mono">${kata.toUpperCase()}</code> disusun menjadi abjad sandi <code class="mono">${sandi}</code>. Setiap huruf pada teks asli diganti berdasarkan pemetaan abjad ini sehingga menghasilkan <code class="mono">${t1}</code>.</li>
+        <li><strong>Tahap 2 (Gronsfeld +${angka}):</strong> Tiap huruf dari hasil tahap 1 digeser maju sejauh digit kunci <code class="mono">${angka}</code> secara berulang (spasi &amp; simbol tetap), menghasilkan <code class="mono">${t2}</code>.</li>
+        <li><strong>Tahap 3 (Rail Fence ${rail} baris):</strong> Karakter <code class="mono">${t2}</code> disusun membentuk pola zigzag pada <strong>${rail} baris</strong>, lalu dibaca berurutan dari baris ke-1 hingga baris ke-${rail} sehingga terbentuk ciphertext akhir <code class="mono">${t3}</code>.</li>
+      `;
+    } else {
+      daftarLangkah.innerHTML = `
+        <li><strong>Tahap 1 (Balik Rail Fence ${rail} baris):</strong> Panjang teks sandi dipetakan kembali ke pola zigzag <strong>${rail} baris</strong>, diisi per baris, lalu dibaca mengikuti arah zigzag dari kiri ke kanan menghasilkan <code class="mono">${t1}</code>.</li>
+        <li><strong>Tahap 2 (Balik Gronsfeld &minus;${angka}):</strong> Tiap huruf pada <code class="mono">${t1}</code> digeser mundur sesuai digit kunci <code class="mono">${angka}</code> secara berulang, menghasilkan <code class="mono">${t2}</code>.</li>
+        <li><strong>Tahap 3 (Balik Caesar Monoalphabetic):</strong> Menggunakan abjad sandi <code class="mono">${sandi}</code> dari kata kunci <code class="mono">${kata.toUpperCase()}</code>, setiap huruf dikembalikan ke huruf abjad normal (A&ndash;Z) sehingga pesan asli <code class="mono">${t3}</code> pulih kembali.</li>
+      `;
+    }
+    kotakRumus.append(judulRumus, daftarLangkah);
+  }
+
+  const buatBlokTahap = () => {
+    const c = blok(
+      enk ? "Caesar monoalphabetic" : "Balik Caesar monoalphabetic",
+      "",
+      enk ? tabelAbjad(ABJAD, sandi) : tabelAbjad(sandi, ABJAD),
+      enk ? t1 : t3
+    );
+    const g = blok(
+      enk ? "Gronsfeld" : "Balik Gronsfeld",
+      "",
+      tabelGeser(t1, t2, angka, enk ? "+" : "−"),
+      t2
+    );
+    const z = blok(
+      enk ? "Rail fence" : "Balik rail fence",
+      "",
+      polaZigzag(enk ? t2 : t1, rail),
+      enk ? t3 : t1
+    );
+    const list = enk ? [c, g, z] : [z, g, c];
+    list.forEach((el, i) => { el.firstChild.textContent = (i + 1) + ". " + el.firstChild.textContent; });
+    return list;
+  };
+
+  const wadahBawah = $("prosesBawah");
+  if (wadahBawah) {
+    wadahBawah.replaceChildren(...buatBlokTahap());
+  }
+
+  const ringkasan = $("ringkasanCaraKerja");
+  if (ringkasan) {
+    const hurufUnikKunci = [...new Set([...kata.toUpperCase()].filter(c => ABJAD.includes(c)))].join("");
+    const jumlahKarakter = [...teks].length;
+    const jumlahHuruf = [...teks].filter(hurufLatin).length;
+    if (enk) {
+      ringkasan.innerHTML = `
+        <div style="background:var(--mark);padding:10px 12px;border-radius:6px;display:grid;gap:6px;">
+          <p style="color:var(--ink);"><strong>Ringkasan Parameter Enkripsi:</strong></p>
+          <p>&bull; <strong>Input Plaintext:</strong> <span class="mono" style="color:var(--ink)">"${teks}"</span> (${jumlahKarakter} karakter total, ${jumlahHuruf} huruf diproses sandi, ${jumlahKarakter - jumlahHuruf} spasi/simbol tetap).</p>
+          <p>&bull; <strong>Kunci 1 (Caesar):</strong> Kata kunci <code class="mono">${kata.toUpperCase()}</code> &rarr; huruf unik <code class="mono">${hurufUnikKunci}</code> + sisa A&ndash;Z &rarr; Abjad Sandi: <code class="mono" style="color:var(--accent)">${sandi}</code>.</p>
+          <p>&bull; <strong>Kunci 2 (Gronsfeld):</strong> Pola pergeseran maju <code class="mono">+${angka.split("").join(", +")}</code> (berulang setiap ${angka.length} huruf).</p>
+          <p>&bull; <strong>Kunci 3 (Rail Fence):</strong> Pola zigzag <code class="mono">${rail} baris</code> (periode naik-turun = ${2 * (rail - 1)} langkah).</p>
+        </div>
+        <div style="display:grid;gap:6px;padding-left:4px;">
+          <p><strong style="color:var(--ink);">Tahap 1 &mdash; Substitusi Caesar Monoalphabetic:</strong> Mengganti tiap huruf A&ndash;Z ke abjad sandi menghasilkan <span class="mono" style="color:var(--ink)">${t1}</span></p>
+          <p><strong style="color:var(--ink);">Tahap 2 &mdash; Pergeseran Gronsfeld (+${angka}):</strong> Menggeser maju tiap huruf tahap 1 menghasilkan <span class="mono" style="color:var(--ink)">${t2}</span></p>
+          <p><strong style="color:var(--ink);">Tahap 3 &mdash; Transposisi Rail Fence (${rail} baris):</strong> Menyusun zigzag lalu membaca baris 1 sampai ${rail} menghasilkan Ciphertext akhir <span class="mono" style="color:var(--accent)">${t3}</span></p>
+        </div>
+      `;
+    } else {
+      ringkasan.innerHTML = `
+        <div style="background:var(--mark);padding:10px 12px;border-radius:6px;display:grid;gap:6px;">
+          <p style="color:var(--ink);"><strong>Ringkasan Parameter Dekripsi:</strong></p>
+          <p>&bull; <strong>Input Ciphertext:</strong> <span class="mono" style="color:var(--ink)">"${teks}"</span> (${jumlahKarakter} karakter total, ${jumlahHuruf} huruf disandikan).</p>
+          <p>&bull; <strong>Kunci 3 Dibuka Dulu (Balik Rail Fence):</strong> Merekonstruksi jalur zigzag <code class="mono">${rail} baris</code> sepanjang ${jumlahKarakter} karakter.</p>
+          <p>&bull; <strong>Kunci 2 Dibuka Kedua (Balik Gronsfeld):</strong> Pola pergeseran mundur <code class="mono">&minus;${angka.split("").join(", &minus;")}</code> (berulang setiap ${angka.length} huruf).</p>
+          <p>&bull; <strong>Kunci 1 Dibuka Terakhir (Balik Caesar):</strong> Membalikkan abjad sandi <code class="mono">${sandi}</code> kembali ke alfabet normal A&ndash;Z.</p>
+        </div>
+        <div style="display:grid;gap:6px;padding-left:4px;">
+          <p><strong style="color:var(--ink);">Tahap 1 &mdash; Balik Rail Fence (${rail} baris):</strong> Mengembalikan susunan baris ke urutan zigzag asli menghasilkan <span class="mono" style="color:var(--ink)">${t1}</span></p>
+          <p><strong style="color:var(--ink);">Tahap 2 &mdash; Balik Gronsfeld (&minus;${angka}):</strong> Menggeser mundur tiap huruf tahap 1 menghasilkan <span class="mono" style="color:var(--ink)">${t2}</span></p>
+          <p><strong style="color:var(--ink);">Tahap 3 &mdash; Balik Caesar Monoalphabetic:</strong> Mengembalikan ke huruf alfabet normal A&ndash;Z menghasilkan Plaintext asli <span class="mono" style="color:var(--accent)">${t3}</span></p>
+        </div>
+      `;
+    }
+  }
+
+  $("judulHasil").textContent = enk ? "Ciphertext" : "Plaintext";
+  $("hasil").value = t3;
+  $("btnSalin").textContent = "Salin hasil";
+  $("keluaran").classList.remove("basi");
+  $("catatan").hidden = true;
+}
+
+function tandaiBasi() {
+  $("keluaran").classList.add("basi");
+  $("catatan").hidden = false;
+}
+
+// --- ANIMASI TEKS TENGGELAM SAAT SCROLL ATAS / BAWAH ---
+const headerAtas = document.querySelector(".atas");
+const targetTenggelam = [
+  ...document.querySelectorAll("main p, main h2, main h3, main label, .panggung, #keluaran > .tombol")
+];
+targetTenggelam.forEach(el => el.classList.add("tenggelam-scroll"));
+
+let scrollSebelumnya = 0;
+let arahScrollTerakhir = null;
+
+function terapkanTenggelamPadaElemenSebelumnya(posisiY, arah) {
+  if (tanpaGerak.matches) return;
+
+  targetTenggelam.forEach(el => {
+    const rect = el.getBoundingClientRect();
+    const tinggiViewport = window.innerHeight || 800;
+
+    if (arah === "bawah") {
+      // Saat scroll ke bawah: elemen yang sudah lewat ke atas viewport terasa tenggelam turun & memudar
+      if (rect.bottom < tinggiViewport * 0.25) {
+        const jarakLewat = Math.min(1, Math.max(0, (tinggiViewport * 0.25 - rect.bottom) / 140));
+        gsap.to(el, {
+          y: jarakLewat * 22,
+          scale: 1 - jarakLewat * 0.035,
+          opacity: 1 - jarakLewat * 0.65,
+          filter: `blur(${(jarakLewat * 2.5).toFixed(2)}px)`,
+          duration: 0.35,
+          ease: "power2.out",
+          overwrite: "auto"
+        });
+      } else {
+        gsap.to(el, {
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          filter: "blur(0px)",
+          duration: 0.3,
+          ease: "power2.out",
+          overwrite: "auto"
+        });
+      }
+    } else if (arah === "atas") {
+      // Saat scroll ke atas: elemen di bagian bawah yang baru ditinggalkan/di bawah pandangan terasa tenggelam
+      if (rect.top > tinggiViewport * 0.78) {
+        const jarakBawah = Math.min(1, Math.max(0, (rect.top - tinggiViewport * 0.78) / 150));
+        gsap.to(el, {
+          y: jarakBawah * 24,
+          scale: 1 - jarakBawah * 0.035,
+          opacity: 1 - jarakBawah * 0.65,
+          filter: `blur(${(jarakBawah * 2.5).toFixed(2)}px)`,
+          duration: 0.35,
+          ease: "power2.out",
+          overwrite: "auto"
+        });
+      } else {
+        gsap.to(el, {
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          filter: "blur(0px)",
+          duration: 0.3,
+          ease: "power2.out",
+          overwrite: "auto"
+        });
+      }
+    }
+  });
+}
+
+function perbaruiAnimasiScroll(posisiY) {
+  if (tanpaGerak.matches) return;
+  const delta = posisiY - scrollSebelumnya;
+  let arah = arahScrollTerakhir;
+
+  if (posisiY <= 12) {
+    arah = "atas";
+    if (arahScrollTerakhir !== "atas") {
+      arahScrollTerakhir = "atas";
+      gsap.to(headerAtas, { y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" });
+    }
+  } else if (delta > 3) {
+    arah = "bawah";
+    if (arahScrollTerakhir !== "bawah") {
+      arahScrollTerakhir = "bawah";
+      gsap.to(headerAtas, { y: "-100%", duration: 0.28, ease: "power2.inOut", overwrite: "auto" });
+    }
+  } else if (delta < -3) {
+    arah = "atas";
+    if (arahScrollTerakhir !== "atas") {
+      arahScrollTerakhir = "atas";
+      gsap.to(headerAtas, { y: 0, duration: 0.28, ease: "power2.out", overwrite: "auto" });
+    }
+  }
+
+  if (arah) {
+    terapkanTenggelamPadaElemenSebelumnya(posisiY, arah);
+  }
+  scrollSebelumnya = posisiY;
+}
+
+lenis.on("scroll", ({ scroll }) => {
+  perbaruiAnimasiScroll(scroll);
+});
+
+window.addEventListener("scroll", () => {
+  perbaruiAnimasiScroll(window.scrollY || window.pageYOffset || 0);
+}, { passive: true });
+
+// --- ANIMASI BUKA & TUTUP MENU SAMPING ---
+function aturMenu(buka) {
+  const menu = $("menuSamping");
+  const tirai = $("tirai");
+  const isiMenu = menu.querySelectorAll(".menu-kepala, .item, h2, hr");
+  const durasi = tanpaGerak.matches ? 0 : 0.36;
+
+  if (buka) {
+    const aktif = !$("panelKiri").classList.contains("terbuka") ? "beranda"
+      : $("tabProses").getAttribute("aria-selected") === "true" ? "proses" : "catatan";
+    document.querySelectorAll("[data-aksi]").forEach(t => t.classList.toggle("aktif", t.dataset.aksi === aktif));
+    tirai.hidden = false;
+    menu.inert = false;
+    gsap.killTweensOf([tirai, menu, isiMenu]);
+    gsap.to(tirai, { opacity: 1, duration: durasi * 0.75, ease: "power2.out" });
+    gsap.fromTo(menu,
+      { x: "-100%" },
+      { x: "0%", duration: durasi, ease: "power3.out" }
+    );
+    if (!tanpaGerak.matches) {
+      gsap.fromTo(isiMenu,
+        { opacity: 0, x: -16 },
+        { opacity: 1, x: 0, duration: 0.28, stagger: 0.03, delay: 0.08, ease: "power2.out", clearProps: "transform" }
+      );
+    }
+  } else {
+    menu.inert = true;
+    gsap.killTweensOf([tirai, menu, isiMenu]);
+    gsap.to(isiMenu, { opacity: 0.4, duration: 0.14, ease: "power1.in" });
+    gsap.to(tirai, { opacity: 0, duration: durasi * 0.7, ease: "power2.in", onComplete: () => { tirai.hidden = true; } });
+    gsap.to(menu, {
+      x: "-100%",
+      duration: durasi * 0.85,
+      ease: "power3.in",
+      onComplete: () => {
+        gsap.set(isiMenu, { opacity: 1, clearProps: "transform" });
+      }
+    });
+  }
+  $("btnMenu").setAttribute("aria-expanded", String(buka));
+  $(buka ? "btnTutupMenu" : "btnMenu").focus();
+}
+
+$("btnMenu").addEventListener("click", () => aturMenu(true));
+$("btnTutupMenu").addEventListener("click", () => aturMenu(false));
+$("tirai").addEventListener("click", () => aturMenu(false));
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !$("tirai").hidden) aturMenu(false);
+});
+
+document.querySelectorAll("[data-aksi]").forEach(tombol => tombol.addEventListener("click", () => {
+  const aksi = tombol.dataset.aksi;
+  aturMenu(false);
+  if (aksi === "beranda") {
+    aturPanel(false);
+    lenis.scrollTo(0);
+    return;
+  }
+  pilihTab(aksi === "proses" ? "tabProses" : aksi === "ikan" ? "tabIkan" : "tabCatatan");
+  aturPanel(true);
+}));
+
+function sorotKunci(terpilih) {
+  document.querySelectorAll("[data-kunci]").forEach(t => t.classList.toggle("aktif", t === terpilih));
+}
+
+document.querySelectorAll("[data-kunci]").forEach(tombol => tombol.addEventListener("click", () => {
+  [$("kata").value, $("angka").value, $("rail").value] = tombol.dataset.kunci.split(",");
+  sorotKunci(tombol);
+  setTimeout(() => { aturMenu(false); 
+// --- KATALOG IKAN FISH IT! (NAMA, RARITY, LOKASI TANGKAP) ---
+const KATALOG_IKAN = [
+  // Common
+  { nama: "Clownfish", rarity: "Common", lokasi: "Fisherman Island / Coral Reefs" },
+  { nama: "Starfish", rarity: "Common", lokasi: "Fisherman Island / Ocean" },
+  { nama: "Anchovy", rarity: "Common", lokasi: "Fisherman Island / Dock" },
+  { nama: "Sardine", rarity: "Common", lokasi: "Ocean / Fisherman Island" },
+  { nama: "Guppy", rarity: "Common", lokasi: "Tropical Grove / Freshwater" },
+  { nama: "Goldfish", rarity: "Common", lokasi: "Fisherman Island / Pond" },
+  { nama: "Minnow", rarity: "Common", lokasi: "Tropical Grove / River" },
+  { nama: "Blue Tang", rarity: "Common", lokasi: "Coral Reefs" },
+  { nama: "Shrimp", rarity: "Common", lokasi: "Fisherman Island / Shallow Water" },
+  { nama: "Mackerel", rarity: "Common", lokasi: "Ocean" },
+
+  // Uncommon
+  { nama: "Arowana", rarity: "Uncommon", lokasi: "Tropical Grove / River" },
+  { nama: "Red Snapper", rarity: "Uncommon", lokasi: "Ocean / Crater Island" },
+  { nama: "Pufferfish", rarity: "Uncommon", lokasi: "Coral Reefs / Kohana" },
+  { nama: "Sea Bass", rarity: "Uncommon", lokasi: "Ocean / Fisherman Island" },
+  { nama: "Catfish", rarity: "Uncommon", lokasi: "Ancient Jungle / Swamp" },
+  { nama: "Butterflyfish", rarity: "Uncommon", lokasi: "Coral Reefs" },
+  { nama: "Moorish Idol", rarity: "Uncommon", lokasi: "Coral Reefs / Kohana" },
+  { nama: "Barracuda", rarity: "Uncommon", lokasi: "Ocean / Highwind Isles" },
+  { nama: "Salmon", rarity: "Uncommon", lokasi: "Tropical Grove / Waterfall" },
+  { nama: "Crab", rarity: "Uncommon", lokasi: "Fisherman Island / Beach" },
+
+  // Rare
+  { nama: "Flame Angelfish", rarity: "Rare", lokasi: "Kohana / Kohana Volcano" },
+  { nama: "Chrome Tuna", rarity: "Rare", lokasi: "Ocean / Crater Island" },
+  { nama: "Lionfish", rarity: "Rare", lokasi: "Coral Reefs / Esoteric Depths" },
+  { nama: "Electric Eel", rarity: "Rare", lokasi: "Ancient Jungle / Deep River" },
+  { nama: "Swordfish", rarity: "Rare", lokasi: "Ocean (Open Sea)" },
+  { nama: "Stingray", rarity: "Rare", lokasi: "Coral Reefs / Ocean" },
+  { nama: "Anglerfish", rarity: "Rare", lokasi: "Esoteric Depths" },
+  { nama: "Magma Bass", rarity: "Rare", lokasi: "Kohana Volcano" },
+  { nama: "Piranha", rarity: "Rare", lokasi: "Ancient Jungle" },
+  { nama: "Seahorse", rarity: "Rare", lokasi: "Coral Reefs / Lost Isle" },
+
+  // Epic
+  { nama: "Lobster", rarity: "Epic", lokasi: "Coral Reefs / Esoteric Depths" },
+  { nama: "Waveback Fish", rarity: "Epic", lokasi: "Highwind Isles / Ocean" },
+  { nama: "Obsidian Grouper", rarity: "Epic", lokasi: "Kohana Volcano" },
+  { nama: "Manta Ray", rarity: "Epic", lokasi: "Ocean / Highwind Isles" },
+  { nama: "Hammerhead Shark", rarity: "Epic", lokasi: "Ocean (Deep Water)" },
+  { nama: "Crystal Carp", rarity: "Epic", lokasi: "Cloudstone Temple" },
+  { nama: "Vampire Squid", rarity: "Epic", lokasi: "Esoteric Depths" },
+  { nama: "Golden Koi", rarity: "Epic", lokasi: "Tropical Grove / Temple Pond" },
+  { nama: "Sawshark", rarity: "Epic", lokasi: "Crater Island / Ocean" },
+  { nama: "Bioluminescent Jelly", rarity: "Epic", lokasi: "Esoteric Depths / Lost Isle" },
+
+  // Legendary
+  { nama: "Axolotl", rarity: "Legendary", lokasi: "Ancient Jungle / Lost Isle" },
+  { nama: "Lavafin Eel", rarity: "Legendary", lokasi: "Kohana Volcano" },
+  { nama: "Great White Shark", rarity: "Legendary", lokasi: "Ocean (Deep Water)" },
+  { nama: "Oarfish", rarity: "Legendary", lokasi: "Esoteric Depths / Ocean" },
+  { nama: "Coelacanth", rarity: "Legendary", lokasi: "Lost Isle / Esoteric Depths" },
+  { nama: "Skyfin Dragon", rarity: "Legendary", lokasi: "Cloudstone Temple / Highwind Isles" },
+  { nama: "Sunburst Marlin", rarity: "Legendary", lokasi: "Crater Island / Ocean" },
+  { nama: "Emerald Arapaima", rarity: "Legendary", lokasi: "Ancient Jungle" },
+  { nama: "Inferno Ray", rarity: "Legendary", lokasi: "Kohana Volcano" },
+  { nama: "Colossal Octopus", rarity: "Legendary", lokasi: "Esoteric Depths" },
+
+  // Mythic
+  { nama: "Abyssal Angler", rarity: "Mythic", lokasi: "Esoteric Depths" },
+  { nama: "Cloudscale Koi", rarity: "Mythic", lokasi: "Cloudstone Temple" },
+  { nama: "Volcanic Leviathan", rarity: "Mythic", lokasi: "Kohana Volcano" },
+  { nama: "Ancient Mosasaurus", rarity: "Mythic", lokasi: "Lost Isle / Ocean" },
+  { nama: "Celestial Whale", rarity: "Mythic", lokasi: "Cloudstone Temple / Highwind Isles" },
+  { nama: "Dreadnought Shark", rarity: "Mythic", lokasi: "Ocean (Deep Water / Storm)" },
+  { nama: "Jungle Hydra", rarity: "Mythic", lokasi: "Ancient Jungle" },
+  { nama: "Void Serpent", rarity: "Mythic", lokasi: "Esoteric Depths" },
+
+  // Secret
+  { nama: "Megalodon", rarity: "Secret", lokasi: "Ocean (Deep Water / Event)" },
+  { nama: "Ghostfinn Leviathan", rarity: "Secret", lokasi: "Lost Isle / Esoteric Depths" },
+  { nama: "Kraken", rarity: "Secret", lokasi: "Ocean (Abyssal Event)" },
+  { nama: "The Nessie", rarity: "Secret", lokasi: "Lost Isle / Mysterious Lake" },
+  { nama: "Chronos Dragon", rarity: "Secret", lokasi: "Cloudstone Temple (Secret Pool)" },
+  { nama: "Magma Colossus", rarity: "Secret", lokasi: "Kohana Volcano (Core)" }
+];
+
+let filterRarity = "Semua";
+let kataCariIkan = "";
+
+function renderKatalogIkan() {
+  const wadah = $("kontenIkanAz");
+  if (!wadah) return;
+
+  const daftarRarity = ["Semua", "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Secret"];
+  const hasilFilter = KATALOG_IKAN.filter(item => {
+    const cocokRarity = filterRarity === "Semua" || item.rarity === filterRarity;
+    const q = kataCariIkan.toLowerCase();
+    const cocokTeks = !q || item.nama.toLowerCase().includes(q) || item.lokasi.toLowerCase().includes(q) || item.rarity.toLowerCase().includes(q);
+    return cocokRarity && cocokTeks;
+  });
+
+  wadah.innerHTML = "";
+
+  const headerInfo = buat("div", "kartu-info");
+  headerInfo.append(
+    buat("h3", "", `Katalog Ikan Fish It! (${hasilFilter.length} ikan)`),
+    buat("p", "muted", "Daftar nama ikan, tingkat rarity, dan spot lokasinya. Klik kartu ikan untuk langsung menjadikannya kata kunci enkripsi.")
+  );
+
+  const kontrol = buat("div", "ikan-kontrol");
+  const inputCari = buat("input", "ikan-cari");
+  inputCari.type = "search";
+  inputCari.placeholder = "Cari nama ikan atau lokasi (misal: Kohana, Secret)...";
+  inputCari.value = kataCariIkan;
+  inputCari.addEventListener("input", e => {
+    kataCariIkan = e.target.value;
+    renderKatalogIkan();
+    // Pertahankan fokus kursor saat mengetik
+    const baruInput = wadah.querySelector(".ikan-cari");
+    if (baruInput) {
+      baruInput.focus();
+      baruInput.setSelectionRange(kataCariIkan.length, kataCariIkan.length);
+    }
+  });
+
+  const barRarity = buat("div", "ikan-filter");
+  daftarRarity.forEach(r => {
+    const chip = buat("button", "chip-rarity" + (filterRarity === r ? " aktif" : ""), r);
+    chip.type = "button";
+    chip.addEventListener("click", () => {
+      filterRarity = r;
+      renderKatalogIkan();
+    });
+    barRarity.append(chip);
+  });
+
+  kontrol.append(inputCari, barRarity);
+  headerInfo.append(kontrol);
+
+  const list = buat("div", "ikan-list");
+  if (hasilFilter.length === 0) {
+    const kosong = buat("p", "muted", "Tidak ada ikan yang cocok dengan pencarian atau filter rarity tersebut.");
+    list.append(kosong);
+  } else {
+    hasilFilter.forEach(ikan => {
+      const card = buat("div", "ikan-card");
+      card.title = `Klik untuk pakai ${ikan.nama.toUpperCase()} sebagai kata kunci`;
+
+      const atas = buat("div", "ikan-atas");
+      const judul = buat("span", "ikan-judul", ikan.nama);
+      const badge = buat("span", `badge-rarity r-${ikan.rarity.toLowerCase()}`, ikan.rarity);
+      atas.append(judul, badge);
+
+      const lokasi = buat("div", "ikan-lokasi");
+      lokasi.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg><span>${ikan.lokasi}</span>`;
+
+      card.append(atas, lokasi);
+      card.addEventListener("click", () => {
+        $("kata").value = ikan.nama.replace(/[^A-Za-z]/g, "").toUpperCase();
+        tandaiBasi();
+        proses("enkripsi");
+      });
+
+      list.append(card);
+    });
+  }
+
+  wadah.append(headerInfo, list);
+}
+renderKatalogIkan();
+
+proses("enkripsi"); }, 300);
+}));
+["kata", "angka", "rail"].forEach(id => $(id).addEventListener("input", () => sorotKunci(null)));
+
+$("btnRincian").addEventListener("click", () => { pilihTab("tabProses"); aturPanel(true); });
+$("btnTutupPanel").addEventListener("click", () => aturPanel(false));
+$("tabProses").addEventListener("click", () => pilihTab("tabProses"));
+$("tabCatatan").addEventListener("click", () => pilihTab("tabCatatan"));
+$("tabIkan").addEventListener("click", () => pilihTab("tabIkan"));
+
+// Smooth scroll menggunakan Lenis menuju panggung
+function jalankan(mode) {
+  proses(mode);
+  if (!$("kanan").hidden) {
+    lenis.scrollTo($("panggung"), { offset: -20, immediate: tanpaGerak.matches });
+  }
+}
+$("btnEnkripsi").addEventListener("click", () => jalankan("enkripsi"));
+$("btnDekripsi").addEventListener("click", () => jalankan("dekripsi"));
+$("btnUlang").addEventListener("click", () => putar(true));
+["teks", "kata", "angka", "rail"].forEach(id => $(id).addEventListener("input", tandaiBasi));
+
+$("btnPakai").addEventListener("click", () => {
+  $("teks").value = $("hasil").value;
+  tandaiBasi();
+});
+
+function terapkanHasilKePlaintext() {
+  const nilaiHasil = $("hasil").value;
+  if (!nilaiHasil) return;
+  $("teks").value = nilaiHasil;
+  proses("dekripsi");
+}
+
+$("btnSalin").addEventListener("click", () => {
+  const berhasil = () => {
+    $("btnSalin").textContent = "Tersalin";
+    terapkanHasilKePlaintext();
+  };
+  const manual = () => {
+    $("hasil").select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    $("btnSalin").textContent = ok ? "Tersalin" : "Teks dipilih, tekan Ctrl+C";
+    terapkanHasilKePlaintext();
+  };
+  if (navigator.clipboard) navigator.clipboard.writeText($("hasil").value).then(berhasil, manual);
+  else manual();
+});
+
+proses("enkripsi");
+</script>
+</body>
+</html><style>
 /* Biru cetak biru: yang menonjol cuma panggung huruf, sisanya tenang */
 :root {
   --bg: #0a2352; --stage: #071a3f; --surface: #12336f; --ink: #eef6ff; --muted: #a3bfe8; --line: #2a4f94;
