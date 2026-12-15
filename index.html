@@ -29,6 +29,8 @@ h3 { font-size: 14px; }
 .mono { font-family: var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
+.atas { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 16px; border-bottom: 1px solid var(--line); }
+.atas p { margin-left: auto; font-size: 13px; color: var(--muted); }
 main { max-width: 1240px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
 .masukan, .kanan, #keluaran { display: grid; gap: 14px; min-width: 0; align-content: start; }
 label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; min-width: 0; }
@@ -73,7 +75,7 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
 /* panel rincian */
 .panel-kiri { position: fixed; top: 0; left: 0; z-index: 40; width: min(460px, 100vw); height: 100dvh; display: grid; grid-template-rows: auto auto 1fr; background: var(--stage); border-right: 1px solid var(--line); transform: translateX(-100%); visibility: hidden; }
 .panel-kiri.terbuka { visibility: visible; }
-@media (min-width: 1180px) { body.panel-terbuka main { margin-left: 460px; } body.panel-terbuka .atas { padding-left: 476px; } }
+@media (min-width: 1180px) { body.panel-terbuka main { margin-left: 460px; } body.panel-terbuka .atas { padding-left: 476px; } body.panel-terbuka .atas p { display: none; } }
 .kepala-panel { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
 .bilah-tab { display: flex; gap: 20px; padding: 0 16px; border-bottom: 1px solid var(--line); }
 .tombol-tab { padding: 10px 0; color: var(--muted); border: 0; border-bottom: 2px solid transparent; border-radius: 0; }
@@ -94,20 +96,19 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
 .zigzag:not(.kanvas) { display: grid; width: max-content; font: 12px var(--mono); text-align: center; }
 .zigzag:not(.kanvas) span { width: 20px; line-height: 24px; background: var(--mark); border-radius: 3px; }
 
-/* navigasi atas langsung (tanpa garis 3) */
-.atas { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; min-height: 60px; padding: 10px 20px; border-bottom: 1px solid var(--line); }
-.nav-utama { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.nav-item { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; font: 600 13px var(--sans); color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 6px; text-decoration: none; cursor: pointer; transition: all .2s; }
-.nav-item:hover { border-color: var(--accent); background: var(--mark); }
-.nav-item.aktif { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
-.nav-item svg { width: 16px; height: 16px; }
-.kunci-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
-.kunci-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-right: 2px; }
-.chip-kunci { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; font: 600 12px var(--sans); color: var(--ink); background: var(--stage); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
-.chip-kunci:hover { border-color: var(--accent); }
-.chip-kunci.aktif { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
-.bulat { display: grid; place-items: center; flex: none; width: 17px; height: 17px; font: 700 10px var(--mono); border: 1px solid currentColor; border-radius: 3px; }
-@media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); padding: 16px; } .kunci-bar { margin-left: 0; } .layar { padding-inline: 4px; } }
+/* menu samping */
+.tombol-ikon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 0; }
+.tombol-ikon:hover, .item:hover { background: var(--mark); }
+.tirai { position: fixed; inset: 0; z-index: 50; background: rgba(2, 10, 28, .65); opacity: 0; }
+.menu-samping { position: fixed; top: 0; bottom: 0; left: 0; z-index: 60; width: 260px; max-width: 85vw; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; padding: 12px 10px; background: var(--stage); border-right: 1px solid var(--line); transform: translateX(-100%); }
+.menu-kepala { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; }
+.menu-kepala strong { font: 700 15px var(--mono); }
+.item { display: flex; flex-shrink: 0; align-items: center; gap: 14px; width: 100%; min-height: 40px; padding: 8px 10px; font: 400 14px var(--sans); color: var(--ink); text-align: left; text-decoration: none; border: 0; border-radius: 6px; }
+.item.aktif, .item.aktif:hover { color: var(--accent-ink); background: var(--accent); font-weight: 600; }
+.bulat { display: grid; place-items: center; flex: none; width: 20px; height: 20px; font: 600 12px var(--mono); border: 1px solid currentColor; border-radius: 3px; }
+.menu-samping hr { width: 100%; margin: 8px 0; border: 0; border-top: 1px solid var(--line); }
+.menu-samping h2 { padding: 4px 10px; font-size: 12px; color: var(--muted); }
+@media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); padding: 16px; } .atas p { display: none; } .layar { padding-inline: 4px; } }
 @media (max-width: 600px) { .tahapan button { min-height: 40px; text-align: center; } .tahapan button:not([aria-current="step"]) { font-size: 0; } .tahapan button::before { font-size: 13px; } .tahapan button:not([aria-current="step"])::before { content: counter(tahap); } .tahapan li:has([aria-current="step"]) { flex: 3 1 auto; } .tahapan li { flex: 1 1 0; } .keterangan p { min-height: 4.7em; } }
 
 .ikan-kontrol { display: grid; gap: 8px; margin-top: 8px; }
@@ -136,20 +137,28 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
 <body>
 
 <header class="atas">
+  <button type="button" class="tombol-ikon" id="btnMenu" aria-label="Buka menu" aria-expanded="false" aria-controls="menuSamping"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <h1>Enkripsi tiga lapis</h1>
-  <nav class="nav-utama" aria-label="Menu utama">
-    <button type="button" class="nav-item aktif" data-aksi="beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Beranda</button>
-    <button type="button" class="nav-item" data-aksi="proses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 5-9 5-9-5zM3 14l9 5 9-5"/></svg>Proses tiap tahap</button>
-    <button type="button" class="nav-item" data-aksi="ikan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c4-5 10-5 15 0-5 5-11 5-15 0zM18 12l3-3v6z"/></svg>Katalog Ikan (Fish It!)</button>
-  </nav>
-  <div class="kunci-bar" aria-label="Contoh kunci Fish It!">
-    <span class="kunci-label">Kunci Fish It!:</span>
-    <button type="button" class="chip-kunci" data-kunci="AROWANA,2468,4"><span class="bulat">A</span>Arowana</button>
-    <button type="button" class="chip-kunci" data-kunci="CLOWNFISH,1357,5"><span class="bulat">C</span>Clownfish</button>
-    <button type="button" class="chip-kunci" data-kunci="MEGALODON,9021,6"><span class="bulat">M</span>Megalodon</button>
-    <a class="nav-item" href="https://github.com/vfebrian-anugrah/super-enkripsi" target="_blank" rel="noopener" title="Kode di GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg>GitHub</a>
-  </div>
+  <p>Caesar monoalphabetic, Gronsfeld, rail fence. Dihitung di browser kamu.</p>
 </header>
+<div class="tirai" id="tirai" hidden></div>
+<nav class="menu-samping" id="menuSamping" aria-label="Menu utama" inert>
+  <div class="menu-kepala">
+    <button type="button" class="tombol-ikon" id="btnTutupMenu" aria-label="Tutup menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <strong>Enkripsi tiga lapis</strong>
+  </div>
+  <button type="button" class="item" data-aksi="beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Beranda</button>
+  <button type="button" class="item" data-aksi="proses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 5-9 5-9-5zM3 14l9 5 9-5"/></svg>Proses tiap tahap</button>
+  <button type="button" class="item" data-aksi="catatan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg>Catatan algoritma</button>
+  <button type="button" class="item" data-aksi="ikan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c4-5 10-5 15 0-5 5-11 5-15 0zM18 12l3-3v6z"/></svg>Katalog Ikan (Fish It!)</button>
+  <hr>
+  <h2>Contoh kunci Fish It!</h2>
+  <button type="button" class="item" data-kunci="AROWANA,2468,4"><span class="bulat">A</span>Arowana</button>
+  <button type="button" class="item" data-kunci="CLOWNFISH,1357,5"><span class="bulat">C</span>Clownfish</button>
+  <button type="button" class="item" data-kunci="MEGALODON,9021,6"><span class="bulat">M</span>Megalodon</button>
+  <hr>
+  <a class="item" href="https://github.com/vfebrian-anugrah/super-enkripsi" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg>Kode di GitHub</a>
+</nav>
 
 <main>
   <section class="masukan" aria-label="Input">
@@ -193,23 +202,27 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
         <button type="button" id="btnSalin">Salin hasil</button>
         <button type="button" id="btnPakai">Pakai sebagai teks input</button>
       </div>
-      <details style="margin-top:4px;background:var(--stage);border:1px solid var(--line);border-radius:8px;padding:10px 14px;">
-        <summary style="cursor:pointer;font-weight:600;font-size:13px;color:var(--accent);">Penjelasan cara mendapat hasil Enkripsi &amp; Dekripsi</summary>
-        <div id="ringkasanCaraKerja" style="margin-top:10px;font-size:13px;color:var(--muted);display:grid;gap:8px;"></div>
+      <details open style="margin-top:6px;background:var(--stage);border:1px solid var(--line);border-radius:10px;padding:14px 16px;">
+        <summary style="cursor:pointer;font-weight:600;font-size:14px;color:var(--accent);">Proses Tiap Tahap &amp; Penjelasan Rinci Enkripsi / Dekripsi</summary>
+        <div id="ringkasanCaraKerja" style="margin-top:12px;font-size:13px;color:var(--muted);display:grid;gap:12px;"></div>
+        <div id="prosesBawah" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line);display:grid;gap:18px;"></div>
       </details>
     </section>
   </div>
 </main>
 
-<aside class="panel-kiri" id="panelKiri" aria-label="Panel rincian" data-lenis-prevent>
+<aside class="panel-kiri" id="panelKiri" aria-label="Panel tab rincian" data-lenis-prevent>
   <div class="kepala-panel">
-    <h2>Rincian &amp; Katalog</h2>
+    <h2>Rincian &amp; Catatan</h2>
     <button type="button" class="kecil" id="btnTutupPanel">Sembunyikan</button>
   </div>
 
   <div class="bilah-tab" role="tablist">
     <button type="button" role="tab" class="tombol-tab" id="tabProses" aria-selected="true" aria-controls="panelProses">
       Proses tiap tahap
+    </button>
+    <button type="button" role="tab" class="tombol-tab" id="tabCatatan" aria-selected="false" aria-controls="panelCatatan">
+      Catatan algoritma
     </button>
     <button type="button" role="tab" class="tombol-tab" id="tabIkan" aria-selected="false" aria-controls="panelIkan">
       Katalog Ikan
@@ -220,8 +233,14 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
     <div class="isi-tab" id="panelProses" role="tabpanel" aria-labelledby="tabProses">
       <div id="daftarTahap" style="display:grid;gap:20px;min-width:0"></div>
       <div id="penjelasanRumus" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line);display:grid;gap:10px;"></div>
+    </div>
 
-      <div class="daftar-ringkas" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line);">
+    <div class="isi-tab" id="panelIkan" role="tabpanel" aria-labelledby="tabIkan" hidden>
+      <div class="daftar-ringkas" id="kontenIkanAz"></div>
+    </div>
+
+    <div class="isi-tab" id="panelCatatan" role="tabpanel" aria-labelledby="tabCatatan" hidden>
+      <div class="daftar-ringkas">
         <div class="kartu-info">
           <h3>Cara Mendapatkan Hasil Enkripsi (Plaintext &rarr; Ciphertext)</h3>
           <p class="muted">Enkripsi dilakukan secara berurutan melalui 3 lapis pengamanan:</p>
@@ -247,10 +266,6 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
           <p class="mono" style="font-size:12px;background:var(--mark);padding:8px 10px;border-radius:6px;">Enkripsi : Teks &rarr; Caesar &rarr; Gronsfeld (+) &rarr; Rail Fence &rarr; Sandi&#10;Dekripsi : Sandi &rarr; Balik Rail &rarr; Gronsfeld (&minus;) &rarr; Balik Caesar &rarr; Teks</p>
         </div>
       </div>
-    </div>
-
-    <div class="isi-tab" id="panelIkan" role="tabpanel" aria-labelledby="tabIkan" hidden>
-      <div class="daftar-ringkas" id="kontenIkanAz"></div>
     </div>
   </div>
 </aside>
@@ -517,6 +532,7 @@ function gambarPanggung() {
   });
   kanvas.replaceChildren(svg, ...adegan.el);
 
+  // Set panjang path SVG untuk animasi strokeDashoffset GSAP
   const totalLen = jalur.getTotalLength ? jalur.getTotalLength() : 1000;
   gsap.set(jalur, { strokeDasharray: totalLen, strokeDashoffset: totalLen, opacity: 0 });
 }
@@ -559,6 +575,7 @@ function keTahap(n, instan = false) {
     kotak.lastChild.textContent = t.c || "";
   });
 
+  // Animasi rel & jalur zigzag menggunakan GSAP
   const isZigzag = n === zigzag;
   const rels = $("kanvas").querySelectorAll(".rel, .nomor");
   const jalur = $("kanvas").querySelector(".jalur");
@@ -589,6 +606,7 @@ function keTahap(n, instan = false) {
     li.firstChild.setAttribute("aria-current", i === n ? "step" : "false");
   });
 
+  // Transisi teks penjelasan
   const elPenjelasan = $("penjelasan");
   if (elPenjelasan.textContent !== langkah[n][1]) {
     elPenjelasan.textContent = langkah[n][1];
@@ -654,7 +672,7 @@ function galat(pesan) {
   $("galat").hidden = !pesan;
 }
 
-// --- PANEL RINCIAN & NAVIGASI ATAS DENGAN GSAP ---
+// --- PANEL RINCIAN & MENU SAMPING DENGAN GSAP ---
 function aturPanel(buka) {
   const panel = $("panelKiri");
   const durasi = tanpaGerak.matches ? 0 : 0.35;
@@ -677,15 +695,10 @@ function aturPanel(buka) {
   }
 }
 
-function perbaruiNavAktif(aksiAktif) {
-  document.querySelectorAll(".nav-item[data-aksi]").forEach(t => {
-    t.classList.toggle("aktif", t.dataset.aksi === aksiAktif);
-  });
-}
-
 function pilihTab(idTab) {
   const tabs = [
     ["tabProses", "panelProses"],
+    ["tabCatatan", "panelCatatan"],
     ["tabIkan", "panelIkan"]
   ];
   tabs.forEach(([tombolId, panelId]) => {
@@ -696,7 +709,6 @@ function pilihTab(idTab) {
       gsap.fromTo($(panelId), { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.25 });
     }
   });
-  perbaruiNavAktif(idTab === "tabIkan" ? "ikan" : "proses");
 }
 
 function proses(mode) {
@@ -767,21 +779,75 @@ function proses(mode) {
     kotakRumus.append(judulRumus, daftarLangkah);
   }
 
+  const buatBlokTahap = () => {
+    const c = blok(
+      enk ? "Caesar monoalphabetic" : "Balik Caesar monoalphabetic",
+      enk
+        ? `Kata kunci "${kata.toUpperCase()}" disusun tanpa huruf berulang menjadi abjad sandi (${sandi}). Setiap huruf pada baris atas (asli) diganti dengan huruf pasangannya di baris bawah (sandi).`
+        : `Setiap huruf sandi pada baris atas dicari posisinya pada abjad sandi (${sandi}) lalu dikembalikan ke huruf alfabet normal A–Z di baris bawah.`,
+      enk ? tabelAbjad(ABJAD, sandi) : tabelAbjad(sandi, ABJAD),
+      enk ? t1 : t3
+    );
+    const g = blok(
+      enk ? "Gronsfeld" : "Balik Gronsfeld",
+      enk
+        ? `Setiap huruf dari tahap 1 digeser MAJU di alfabet sejauh digit kunci "${angka}" secara berulang dengan rumus (Posisi + Digit) mod 26. Spasi, angka, dan tanda baca tidak berubah (tampil 12 huruf pertama).`
+        : `Setiap huruf dari tahap 1 digeser MUNDUR di alfabet sejauh digit kunci "${angka}" secara berulang dengan rumus (Posisi − Digit + 26) mod 26 (tampil 12 huruf pertama).`,
+      tabelGeser(t1, t2, angka, enk ? "+" : "−"),
+      t2
+    );
+    const z = blok(
+      enk ? "Rail fence" : "Balik rail fence",
+      enk
+        ? `Seluruh karakter hasil tahap 2 ditulis membentuk jalur zigzag turun-naik sebanyak ${rail} baris, lalu dibaca mendatar baris per baris dari baris ke-1 hingga baris ke-${rail} (tampil 40 karakter pertama).`
+        : `Panjang teks sandi (${[...teks].length} karakter) dipetakan ke pola zigzag ${rail} baris untuk menentukan jumlah karakter tiap baris, diisi per baris, lalu dibaca mengikuti alur zigzag dari kiri ke kanan (tampil 40 karakter pertama).`,
+      polaZigzag(enk ? t2 : t1, rail),
+      enk ? t3 : t1
+    );
+    const list = enk ? [c, g, z] : [z, g, c];
+    list.forEach((el, i) => { el.firstChild.textContent = (i + 1) + ". " + el.firstChild.textContent; });
+    return list;
+  };
+
+  const wadahBawah = $("prosesBawah");
+  if (wadahBawah) {
+    wadahBawah.replaceChildren(...buatBlokTahap());
+  }
+
   const ringkasan = $("ringkasanCaraKerja");
   if (ringkasan) {
+    const hurufUnikKunci = [...new Set([...kata.toUpperCase()].filter(c => ABJAD.includes(c)))].join("");
+    const jumlahKarakter = [...teks].length;
+    const jumlahHuruf = [...teks].filter(hurufLatin).length;
     if (enk) {
       ringkasan.innerHTML = `
-        <p><strong>Alur Enkripsi (3 Lapis):</strong> Teks asli &rarr; <strong>Caesar</strong> (substitusi abjad dari kata kunci <em>${kata.toUpperCase()}</em>) &rarr; <strong>Gronsfeld</strong> (geser maju sesuai digit <em>${angka}</em>) &rarr; <strong>Rail Fence</strong> (susun zigzag <em>${rail}</em> baris lalu baca per baris).</p>
-        <p><strong>1. Hasil Caesar:</strong> <span class="mono" style="color:var(--ink)">${t1}</span></p>
-        <p><strong>2. Hasil Gronsfeld (+${angka}):</strong> <span class="mono" style="color:var(--ink)">${t2}</span></p>
-        <p><strong>3. Hasil Rail Fence (${rail} rail):</strong> <span class="mono" style="color:var(--accent)">${t3}</span></p>
+        <div style="background:var(--mark);padding:10px 12px;border-radius:6px;display:grid;gap:6px;">
+          <p style="color:var(--ink);"><strong>Ringkasan Parameter Enkripsi:</strong></p>
+          <p>&bull; <strong>Input Plaintext:</strong> <span class="mono" style="color:var(--ink)">"${teks}"</span> (${jumlahKarakter} karakter total, ${jumlahHuruf} huruf diproses sandi, ${jumlahKarakter - jumlahHuruf} spasi/simbol tetap).</p>
+          <p>&bull; <strong>Kunci 1 (Caesar):</strong> Kata kunci <code class="mono">${kata.toUpperCase()}</code> &rarr; huruf unik <code class="mono">${hurufUnikKunci}</code> + sisa A&ndash;Z &rarr; Abjad Sandi: <code class="mono" style="color:var(--accent)">${sandi}</code>.</p>
+          <p>&bull; <strong>Kunci 2 (Gronsfeld):</strong> Pola pergeseran maju <code class="mono">+${angka.split("").join(", +")}</code> (berulang setiap ${angka.length} huruf).</p>
+          <p>&bull; <strong>Kunci 3 (Rail Fence):</strong> Pola zigzag <code class="mono">${rail} baris</code> (periode naik-turun = ${2 * (rail - 1)} langkah).</p>
+        </div>
+        <div style="display:grid;gap:6px;padding-left:4px;">
+          <p><strong style="color:var(--ink);">Tahap 1 &mdash; Substitusi Caesar Monoalphabetic:</strong> Mengganti tiap huruf A&ndash;Z ke abjad sandi menghasilkan <span class="mono" style="color:var(--ink)">${t1}</span></p>
+          <p><strong style="color:var(--ink);">Tahap 2 &mdash; Pergeseran Gronsfeld (+${angka}):</strong> Menggeser maju tiap huruf tahap 1 menghasilkan <span class="mono" style="color:var(--ink)">${t2}</span></p>
+          <p><strong style="color:var(--ink);">Tahap 3 &mdash; Transposisi Rail Fence (${rail} baris):</strong> Menyusun zigzag lalu membaca baris 1 sampai ${rail} menghasilkan Ciphertext akhir <span class="mono" style="color:var(--accent)">${t3}</span></p>
+        </div>
       `;
     } else {
       ringkasan.innerHTML = `
-        <p><strong>Alur Dekripsi (Kebalikan 3 Lapis):</strong> Ciphertext &rarr; <strong>Balik Rail Fence</strong> (susun ulang ke zigzag <em>${rail}</em> baris lalu baca zigzag) &rarr; <strong>Balik Gronsfeld</strong> (geser mundur digit <em>${angka}</em>) &rarr; <strong>Balik Caesar</strong> (kembalikan dari abjad sandi <em>${kata.toUpperCase()}</em> ke A&ndash;Z).</p>
-        <p><strong>1. Hasil Balik Rail Fence:</strong> <span class="mono" style="color:var(--ink)">${t1}</span></p>
-        <p><strong>2. Hasil Balik Gronsfeld (&minus;${angka}):</strong> <span class="mono" style="color:var(--ink)">${t2}</span></p>
-        <p><strong>3. Hasil Plaintext Asli:</strong> <span class="mono" style="color:var(--accent)">${t3}</span></p>
+        <div style="background:var(--mark);padding:10px 12px;border-radius:6px;display:grid;gap:6px;">
+          <p style="color:var(--ink);"><strong>Ringkasan Parameter Dekripsi:</strong></p>
+          <p>&bull; <strong>Input Ciphertext:</strong> <span class="mono" style="color:var(--ink)">"${teks}"</span> (${jumlahKarakter} karakter total, ${jumlahHuruf} huruf disandikan).</p>
+          <p>&bull; <strong>Kunci 3 Dibuka Dulu (Balik Rail Fence):</strong> Merekonstruksi jalur zigzag <code class="mono">${rail} baris</code> sepanjang ${jumlahKarakter} karakter.</p>
+          <p>&bull; <strong>Kunci 2 Dibuka Kedua (Balik Gronsfeld):</strong> Pola pergeseran mundur <code class="mono">&minus;${angka.split("").join(", &minus;")}</code> (berulang setiap ${angka.length} huruf).</p>
+          <p>&bull; <strong>Kunci 1 Dibuka Terakhir (Balik Caesar):</strong> Membalikkan abjad sandi <code class="mono">${sandi}</code> kembali ke alfabet normal A&ndash;Z.</p>
+        </div>
+        <div style="display:grid;gap:6px;padding-left:4px;">
+          <p><strong style="color:var(--ink);">Tahap 1 &mdash; Balik Rail Fence (${rail} baris):</strong> Mengembalikan susunan baris ke urutan zigzag asli menghasilkan <span class="mono" style="color:var(--ink)">${t1}</span></p>
+          <p><strong style="color:var(--ink);">Tahap 2 &mdash; Balik Gronsfeld (&minus;${angka}):</strong> Menggeser mundur tiap huruf tahap 1 menghasilkan <span class="mono" style="color:var(--ink)">${t2}</span></p>
+          <p><strong style="color:var(--ink);">Tahap 3 &mdash; Balik Caesar Monoalphabetic:</strong> Mengembalikan ke huruf alfabet normal A&ndash;Z menghasilkan Plaintext asli <span class="mono" style="color:var(--accent)">${t3}</span></p>
+        </div>
       `;
     }
   }
@@ -798,15 +864,44 @@ function tandaiBasi() {
   $("catatan").hidden = false;
 }
 
-document.querySelectorAll(".nav-item[data-aksi]").forEach(tombol => tombol.addEventListener("click", () => {
+function aturMenu(buka) {
+  const menu = $("menuSamping");
+  const tirai = $("tirai");
+  const durasi = tanpaGerak.matches ? 0 : 0.3;
+
+  if (buka) {
+    const aktif = !$("panelKiri").classList.contains("terbuka") ? "beranda"
+      : $("tabProses").getAttribute("aria-selected") === "true" ? "proses" : "catatan";
+    document.querySelectorAll("[data-aksi]").forEach(t => t.classList.toggle("aktif", t.dataset.aksi === aktif));
+    tirai.hidden = false;
+    menu.inert = false;
+    gsap.to(tirai, { opacity: 1, duration: durasi });
+    gsap.to(menu, { x: "0%", duration: durasi, ease: "power3.out" });
+  } else {
+    menu.inert = true;
+    gsap.to(tirai, { opacity: 0, duration: durasi, onComplete: () => { tirai.hidden = true; } });
+    gsap.to(menu, { x: "-100%", duration: durasi, ease: "power3.in" });
+  }
+  $("btnMenu").setAttribute("aria-expanded", String(buka));
+  $(buka ? "btnTutupMenu" : "btnMenu").focus();
+}
+
+$("btnMenu").addEventListener("click", () => aturMenu(true));
+$("btnTutupMenu").addEventListener("click", () => aturMenu(false));
+$("tirai").addEventListener("click", () => aturMenu(false));
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !$("tirai").hidden) aturMenu(false);
+});
+
+document.querySelectorAll("[data-aksi]").forEach(tombol => tombol.addEventListener("click", () => {
   const aksi = tombol.dataset.aksi;
+  aturMenu(false);
   if (aksi === "beranda") {
     aturPanel(false);
-    perbaruiNavAktif("beranda");
     lenis.scrollTo(0);
     return;
   }
-  pilihTab(aksi === "ikan" ? "tabIkan" : "tabProses");
+  pilihTab(aksi === "proses" ? "tabProses" : aksi === "ikan" ? "tabIkan" : "tabCatatan");
   aturPanel(true);
 }));
 
@@ -817,13 +912,14 @@ function sorotKunci(terpilih) {
 document.querySelectorAll("[data-kunci]").forEach(tombol => tombol.addEventListener("click", () => {
   [$("kata").value, $("angka").value, $("rail").value] = tombol.dataset.kunci.split(",");
   sorotKunci(tombol);
-  proses("enkripsi");
+  setTimeout(() => { aturMenu(false); proses("enkripsi"); }, 300);
 }));
 ["kata", "angka", "rail"].forEach(id => $(id).addEventListener("input", () => sorotKunci(null)));
 
 $("btnRincian").addEventListener("click", () => { pilihTab("tabProses"); aturPanel(true); });
-$("btnTutupPanel").addEventListener("click", () => { aturPanel(false); perbaruiNavAktif("beranda"); });
+$("btnTutupPanel").addEventListener("click", () => aturPanel(false));
 $("tabProses").addEventListener("click", () => pilihTab("tabProses"));
+$("tabCatatan").addEventListener("click", () => pilihTab("tabCatatan"));
 $("tabIkan").addEventListener("click", () => pilihTab("tabIkan"));
 
 // --- KATALOG IKAN FISH IT! (NAMA, RARITY, LOKASI TANGKAP) ---
@@ -938,6 +1034,7 @@ function renderKatalogIkan() {
   inputCari.addEventListener("input", e => {
     kataCariIkan = e.target.value;
     renderKatalogIkan();
+    // Pertahankan fokus kursor saat mengetik
     const baruInput = wadah.querySelector(".ikan-cari");
     if (baruInput) {
       baruInput.focus();
