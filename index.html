@@ -151,6 +151,7 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
   <button type="button" class="item" data-aksi="proses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 5-9 5-9-5zM3 14l9 5 9-5"/></svg>Proses tiap tahap</button>
   <button type="button" class="item" data-aksi="catatan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg>Catatan algoritma</button>
   <button type="button" class="item" data-aksi="ikan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c4-5 10-5 15 0-5 5-11 5-15 0zM18 12l3-3v6z"/></svg>Katalog Ikan (Fish It!)</button>
+
   <hr>
   <h2>Contoh kunci Fish It!</h2>
   <button type="button" class="item" data-kunci="AROWANA,2468,4"><span class="bulat">A</span>Arowana</button>
@@ -426,8 +427,9 @@ function polaZigzag(teks, rail) {
 
 function blok(judul, keterangan, gambar, hasil) {
   const el = buat("div", "tahap");
-  el.append(buat("h3", "", judul), buat("p", "muted", keterangan), gambar,
-            buat("div", "teks mono", hasil));
+  el.append(buat("h3", "", judul));
+  if (keterangan) el.append(buat("p", "muted", keterangan));
+  el.append(gambar, buat("div", "teks mono", hasil));
   return el;
 }
 
@@ -476,7 +478,7 @@ function susunAdegan(enk, teks, kata, angka, rail) {
       return [
         { h: c, k: j, rail: r },
         { h: c, k: z, r, rail: r },
-        { h: c, k: z, rail: r },
+        { h: c, k: z, r, rail: r },
         { h: s2[z], k: z, c: d[z] && "−" + d[z], baru: s1[z] !== s2[z] },
         { h: s3[z], k: z, c: sebelum(s2[z], s3[z]), baru: s2[z] !== s3[z] }
       ];
@@ -737,18 +739,17 @@ function proses(mode) {
 
   const caesar = blok(
     enk ? "Caesar monoalphabetic" : "Balik Caesar monoalphabetic",
-    enk ? "Huruf atas (asli) diganti huruf bawah (sandi)." : "Huruf atas (sandi) dikembalikan ke huruf bawah (asli).",
+    "",
     enk ? tabelAbjad(ABJAD, sandi) : tabelAbjad(sandi, ABJAD),
     enk ? t1 : t3);
   const geser = blok(
     enk ? "Gronsfeld" : "Balik Gronsfeld",
-    "Contoh 12 huruf pertama. Tiap huruf digeser " + (enk ? "maju" : "mundur") + " sesuai angka kunci.",
+    "",
     tabelGeser(t1, t2, angka, enk ? "+" : "−"),
     t2);
   const zigzag = blok(
     enk ? "Rail fence" : "Balik rail fence",
-    enk ? "Disusun zigzag, lalu dibaca per baris (tampil 40 karakter pertama)."
-        : "Huruf dikembalikan ke posisi zigzag, lalu dibaca kiri ke kanan (tampil 40 karakter pertama).",
+    "",
     polaZigzag(enk ? t2 : t1, rail),
     enk ? t3 : t1);
 
@@ -782,25 +783,19 @@ function proses(mode) {
   const buatBlokTahap = () => {
     const c = blok(
       enk ? "Caesar monoalphabetic" : "Balik Caesar monoalphabetic",
-      enk
-        ? `Kata kunci "${kata.toUpperCase()}" disusun tanpa huruf berulang menjadi abjad sandi (${sandi}). Setiap huruf pada baris atas (asli) diganti dengan huruf pasangannya di baris bawah (sandi).`
-        : `Setiap huruf sandi pada baris atas dicari posisinya pada abjad sandi (${sandi}) lalu dikembalikan ke huruf alfabet normal A–Z di baris bawah.`,
+      "",
       enk ? tabelAbjad(ABJAD, sandi) : tabelAbjad(sandi, ABJAD),
       enk ? t1 : t3
     );
     const g = blok(
       enk ? "Gronsfeld" : "Balik Gronsfeld",
-      enk
-        ? `Setiap huruf dari tahap 1 digeser MAJU di alfabet sejauh digit kunci "${angka}" secara berulang dengan rumus (Posisi + Digit) mod 26. Spasi, angka, dan tanda baca tidak berubah (tampil 12 huruf pertama).`
-        : `Setiap huruf dari tahap 1 digeser MUNDUR di alfabet sejauh digit kunci "${angka}" secara berulang dengan rumus (Posisi − Digit + 26) mod 26 (tampil 12 huruf pertama).`,
+      "",
       tabelGeser(t1, t2, angka, enk ? "+" : "−"),
       t2
     );
     const z = blok(
       enk ? "Rail fence" : "Balik rail fence",
-      enk
-        ? `Seluruh karakter hasil tahap 2 ditulis membentuk jalur zigzag turun-naik sebanyak ${rail} baris, lalu dibaca mendatar baris per baris dari baris ke-1 hingga baris ke-${rail} (tampil 40 karakter pertama).`
-        : `Panjang teks sandi (${[...teks].length} karakter) dipetakan ke pola zigzag ${rail} baris untuk menentukan jumlah karakter tiap baris, diisi per baris, lalu dibaca mengikuti alur zigzag dari kiri ke kanan (tampil 40 karakter pertama).`,
+      "",
       polaZigzag(enk ? t2 : t1, rail),
       enk ? t3 : t1
     );
@@ -912,16 +907,7 @@ function sorotKunci(terpilih) {
 document.querySelectorAll("[data-kunci]").forEach(tombol => tombol.addEventListener("click", () => {
   [$("kata").value, $("angka").value, $("rail").value] = tombol.dataset.kunci.split(",");
   sorotKunci(tombol);
-  setTimeout(() => { aturMenu(false); proses("enkripsi"); }, 300);
-}));
-["kata", "angka", "rail"].forEach(id => $(id).addEventListener("input", () => sorotKunci(null)));
-
-$("btnRincian").addEventListener("click", () => { pilihTab("tabProses"); aturPanel(true); });
-$("btnTutupPanel").addEventListener("click", () => aturPanel(false));
-$("tabProses").addEventListener("click", () => pilihTab("tabProses"));
-$("tabCatatan").addEventListener("click", () => pilihTab("tabCatatan"));
-$("tabIkan").addEventListener("click", () => pilihTab("tabIkan"));
-
+  setTimeout(() => { aturMenu(false); 
 // --- KATALOG IKAN FISH IT! (NAMA, RARITY, LOKASI TANGKAP) ---
 const KATALOG_IKAN = [
   // Common
@@ -1088,6 +1074,16 @@ function renderKatalogIkan() {
 }
 renderKatalogIkan();
 
+proses("enkripsi"); }, 300);
+}));
+["kata", "angka", "rail"].forEach(id => $(id).addEventListener("input", () => sorotKunci(null)));
+
+$("btnRincian").addEventListener("click", () => { pilihTab("tabProses"); aturPanel(true); });
+$("btnTutupPanel").addEventListener("click", () => aturPanel(false));
+$("tabProses").addEventListener("click", () => pilihTab("tabProses"));
+$("tabCatatan").addEventListener("click", () => pilihTab("tabCatatan"));
+$("tabIkan").addEventListener("click", () => pilihTab("tabIkan"));
+
 // Smooth scroll menggunakan Lenis menuju panggung
 function jalankan(mode) {
   proses(mode);
@@ -1105,13 +1101,24 @@ $("btnPakai").addEventListener("click", () => {
   tandaiBasi();
 });
 
+function terapkanHasilKePlaintext() {
+  const nilaiHasil = $("hasil").value;
+  if (!nilaiHasil) return;
+  $("teks").value = nilaiHasil;
+  proses("dekripsi");
+}
+
 $("btnSalin").addEventListener("click", () => {
-  const berhasil = () => { $("btnSalin").textContent = "Tersalin"; };
+  const berhasil = () => {
+    $("btnSalin").textContent = "Tersalin";
+    terapkanHasilKePlaintext();
+  };
   const manual = () => {
     $("hasil").select();
     let ok = false;
     try { ok = document.execCommand("copy"); } catch (e) {}
     $("btnSalin").textContent = ok ? "Tersalin" : "Teks dipilih, tekan Ctrl+C";
+    terapkanHasilKePlaintext();
   };
   if (navigator.clipboard) navigator.clipboard.writeText($("hasil").value).then(berhasil, manual);
   else manual();
