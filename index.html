@@ -16,6 +16,9 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); overflow-x: hidden; }
 * { font-variant-ligatures: none !important; } /* huruf sandi harus tampil satu per satu */
 h1, h2, h3, p { margin: 0; }
@@ -36,7 +39,7 @@ input:focus, textarea:focus { border-color: var(--accent); }
 textarea { min-height: 96px; resize: vertical; }
 .dua { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 10px; }
 .tombol { display: flex; flex-wrap: wrap; gap: 8px; }
-button { padding: 8px 16px; font: 600 13px var(--sans); color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+button { padding: 8px 16px; font: 600 13px var(--sans); color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; transition: border-color .2s; }
 button:hover { border-color: var(--accent); }
 button.utama { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
 .masukan .tombol button { flex: 1; padding-block: 11px; font-size: 14px; }
@@ -48,19 +51,15 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
 .layar { overflow: auto; max-height: 460px; padding: 20px 8px 12px; }
 .kanvas { position: relative; margin: 0 auto; }
 .kanvas svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; stroke-width: 1; }
-.kanvas .rel { stroke: var(--line); opacity: 0; transition: opacity .8s; }
-.kanvas .nomor { stroke: none; font: 600 12px var(--mono); opacity: 0; transition: opacity .8s; }
-.kanvas .jalur { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: opacity .2s; }
-.kanvas.zigzag .rel, .kanvas.zigzag .nomor { opacity: 1; }
-.kanvas.zigzag .jalur { opacity: .6; stroke-dashoffset: 0; transition: stroke-dashoffset 2.2s ease 1.2s, opacity .4s 1.2s; }
-.huruf { position: absolute; top: 0; left: 0; width: var(--sel); text-align: center; transition: transform 1.4s cubic-bezier(.65, 0, .25, 1); }
-.huruf b { display: block; height: 30px; margin: 0 1px; font: 600 var(--besar)/27px var(--mono); background: var(--surface); border-bottom: 3px solid var(--warna); border-radius: 4px; transition: border-color .7s, color .7s; }
+.kanvas .rel { stroke: var(--line); opacity: 0; }
+.kanvas .nomor { stroke: none; font: 600 12px var(--mono); opacity: 0; }
+.kanvas .jalur { stroke: var(--accent); stroke-width: 1.5; opacity: 0; }
+.huruf { position: absolute; top: 0; left: 0; width: var(--sel); text-align: center; will-change: transform; }
+.huruf b { display: block; height: 30px; margin: 0 1px; font: 600 var(--besar)/27px var(--mono); background: var(--surface); border-bottom: 3px solid var(--warna, transparent); border-radius: 4px; transition: border-color .5s, color .5s; transform-style: preserve-3d; }
 .huruf small { display: block; height: 18px; font: 11px/18px var(--mono); color: var(--muted); }
 .huruf.baru b { color: var(--accent); }
 .huruf.spasi b { color: var(--muted); background: transparent; }
-.huruf b.balik { animation: balik .8s ease both; }
-@keyframes balik { from { transform: rotateX(90deg); } to { transform: none; } }
-.diam, .diam * { transition: none !important; animation: none !important; }
+
 .tahapan { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0 14px; list-style: none; counter-reset: tahap; }
 .tahapan li { flex: 1 1 auto; counter-increment: tahap; }
 .tahapan button { width: 100%; padding: 8px 2px 4px; text-align: left; color: var(--muted); border: 0; border-top: 3px solid var(--line); border-radius: 0; }
@@ -70,12 +69,12 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
 .keterangan { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 14px 14px; }
 .keterangan p { flex: 1 1 260px; min-height: 3.1em; font-size: 14px; color: var(--muted); }
 .kepanjangan { padding: 24px; color: var(--muted); }
-#hasil { min-height: 76px; font: 600 20px/1.6 var(--mono); color: var(--accent); }
+#hasil { min-height: 76px; font: 600 20px/1.6 var(--mono); color: var(--accent); transition: opacity .25s; }
 .basi #hasil { opacity: .45; }
 
 /* panel rincian */
-.panel-kiri { position: fixed; top: 0; left: 0; z-index: 40; width: min(460px, 100vw); height: 100dvh; display: grid; grid-template-rows: auto auto 1fr; background: var(--stage); border-right: 1px solid var(--line); transform: translateX(-100%); visibility: hidden; transition: transform .2s ease, visibility .2s; }
-.panel-kiri.terbuka { transform: none; visibility: visible; }
+.panel-kiri { position: fixed; top: 0; left: 0; z-index: 40; width: min(460px, 100vw); height: 100dvh; display: grid; grid-template-rows: auto auto 1fr; background: var(--stage); border-right: 1px solid var(--line); transform: translateX(-100%); visibility: hidden; }
+.panel-kiri.terbuka { visibility: visible; }
 @media (min-width: 1180px) { body.panel-terbuka main { margin-left: 460px; } body.panel-terbuka .atas { padding-left: 476px; } body.panel-terbuka .atas p { display: none; } }
 .kepala-panel { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
 .bilah-tab { display: flex; gap: 20px; padding: 0 16px; border-bottom: 1px solid var(--line); }
@@ -100,9 +99,8 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
 /* menu samping */
 .tombol-ikon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 0; }
 .tombol-ikon:hover, .item:hover { background: var(--mark); }
-.tirai { position: fixed; inset: 0; z-index: 50; background: rgba(2, 10, 28, .65); }
-.menu-samping { position: fixed; top: 0; bottom: 0; left: 0; z-index: 60; width: 260px; max-width: 85vw; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; padding: 12px 10px; background: var(--stage); border-right: 1px solid var(--line); transform: translateX(-100%); transition: transform .2s ease; }
-.menu-samping.terbuka { transform: none; }
+.tirai { position: fixed; inset: 0; z-index: 50; background: rgba(2, 10, 28, .65); opacity: 0; }
+.menu-samping { position: fixed; top: 0; bottom: 0; left: 0; z-index: 60; width: 260px; max-width: 85vw; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; padding: 12px 10px; background: var(--stage); border-right: 1px solid var(--line); transform: translateX(-100%); }
 .menu-kepala { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; }
 .menu-kepala strong { font: 700 15px var(--mono); }
 .item { display: flex; flex-shrink: 0; align-items: center; gap: 14px; width: 100%; min-height: 40px; padding: 8px 10px; font: 400 14px var(--sans); color: var(--ink); text-align: left; text-decoration: none; border: 0; border-radius: 6px; }
@@ -112,7 +110,6 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
 .menu-samping h2 { padding: 4px 10px; font-size: 12px; color: var(--muted); }
 @media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); padding: 16px; } .atas p { display: none; } .layar { padding-inline: 4px; } }
 @media (max-width: 600px) { .tahapan button { min-height: 40px; text-align: center; } .tahapan button:not([aria-current="step"]) { font-size: 0; } .tahapan button::before { font-size: 13px; } .tahapan button:not([aria-current="step"])::before { content: counter(tahap); } .tahapan li:has([aria-current="step"]) { flex: 3 1 auto; } .tahapan li { flex: 1 1 0; } .keterangan p { min-height: 4.7em; } }
-@media (prefers-reduced-motion: reduce) { .panel-kiri, .menu-samping, .panggung:not(.minta-gerak) * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
@@ -161,7 +158,7 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
     <section class="panggung" id="panggung" aria-label="Visual tiap tahap">
       <p class="kepanjangan" id="kepanjangan" hidden></p>
       <div id="isiPanggung">
-        <div class="layar" id="layar"><div class="kanvas" id="kanvas" aria-hidden="true"></div></div>
+        <div class="layar" id="layar" data-lenis-prevent><div class="kanvas" id="kanvas" aria-hidden="true"></div></div>
         <ol class="tahapan" id="tahapan"></ol>
         <div class="keterangan">
           <p id="penjelasan" aria-live="polite"></p>
@@ -186,7 +183,7 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
   </div>
 </main>
 
-<aside class="panel-kiri" id="panelKiri" aria-label="Panel tab rincian">
+<aside class="panel-kiri" id="panelKiri" aria-label="Panel tab rincian" data-lenis-prevent>
   <div class="kepala-panel">
     <h2>Rincian &amp; Catatan</h2>
     <button type="button" class="kecil" id="btnTutupPanel">Sembunyikan</button>
@@ -225,8 +222,51 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
   </div>
 </aside>
 
-<script>
-// --- ALGORITMA (sama dengan versi Python) ---
+<!-- GSAP & Lenis -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
+
+<script type="module">
+// Motion (Vanilla JS) untuk entrance halaman & interaksi pegas tombol
+import { animate, stagger } from "https://cdn.jsdelivr.net/npm/motion@12.4.7/+esm";
+
+const tanpaGerak = matchMedia("(prefers-reduced-motion: reduce)");
+
+// --- INISIALISASI LENIS (Smooth Scroll) ---
+const lenis = new Lenis({
+  duration: 1.15,
+  easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+  smoothWheel: true
+});
+
+// Sinkronisasi Lenis dengan GSAP Ticker
+gsap.ticker.add(time => {
+  lenis.raf(time * 1000);
+});
+gsap.ticker.lagSmoothing(0);
+
+// --- ANIMASI ENTRANCE & INTERAKSI DENGAN MOTION ---
+if (!tanpaGerak.matches) {
+  animate(
+    ".atas, .masukan > *, .panggung, #keluaran",
+    { opacity: [0, 1], y: [14, 0] },
+    { duration: 0.55, delay: stagger(0.05), ease: [0.22, 1, 0.36, 1] }
+  );
+}
+
+// Efek pegas (spring) saat tombol ditekan
+document.querySelectorAll("button").forEach(btn => {
+  btn.addEventListener("pointerdown", () => {
+    if (!tanpaGerak.matches) animate(btn, { scale: 0.96 }, { type: "spring", stiffness: 500, damping: 25 });
+  });
+  const pulih = () => {
+    if (!tanpaGerak.matches) animate(btn, { scale: 1 }, { type: "spring", stiffness: 400, damping: 20 });
+  };
+  btn.addEventListener("pointerup", pulih);
+  btn.addEventListener("pointerleave", pulih);
+});
+
+// --- ALGORITMA ---
 const ABJAD = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const hurufLatin = c => /^[A-Za-z]$/.test(c);
 
@@ -301,7 +341,6 @@ function tabelAbjad(asal, tujuan) {
   const kotak = buat("div", "abjad");
   [...asal].forEach((h, i) => {
     const sel = buat("div");
-    sel.style.setProperty("--n", i);
     sel.append(buat("span", "", h), buat("b", "", tujuan[i]));
     kotak.append(sel);
   });
@@ -318,7 +357,6 @@ function tabelGeser(masuk, keluar, angka, tanda) {
     sel.append(buat("span", "", huruf[i]),
                buat("small", "", tanda + angka[n % angka.length]),
                buat("b", "", baru[i]));
-    sel.style.setProperty("--n", n);
     kotak.append(sel);
     n++;
   }
@@ -329,8 +367,8 @@ function polaZigzag(teks, rail) {
   const pembungkus = buat("div", "gulung");
   const kisi = buat("div", "zigzag");
   [...teks].slice(0, 40).forEach((c, i) => {
-    const sel = buat("span", "", c === " " ? "␣" : c === "\n" ? "↵" : c);
-    sel.style.setProperty("--n", i);
+    const sel = buat("span", "", c === " " ? "␣" : c === "
+" ? "↵" : c);
     sel.style.gridColumn = i + 1;
     sel.style.gridRow = barisRail(i, rail) + 1;
     kisi.append(sel);
@@ -346,13 +384,11 @@ function blok(judul, keterangan, gambar, hasil) {
   return el;
 }
 
-// --- PANGGUNG: tiap karakter jadi satu kotak yang bergerak mengikuti tahapnya ---
-const tanpaGerak = matchMedia("(prefers-reduced-motion: reduce)");
+// --- PANGGUNG DENGAN GSAP ---
 const WARNA_RAIL = ["#6fe3ff", "#ffffff", "#7c9dff", "#5ff0b8", "#ffd87a"];
 const MAKS_VISUAL = 120;
 let adegan = null, tahapKe = 0, antrean = [];
 
-// h = huruf, k = kolom, r = baris zigzag, c = catatan kecil, rail = warna baris
 function susunAdegan(enk, teks, kata, angka, rail) {
   const awal = [...teks];
   const urut = urutanRail(awal.length, rail);
@@ -439,7 +475,8 @@ function gambarPanggung() {
   }
   const titik = adegan.token.map(t => t[adegan.zigzag]).sort((a, b) => a.k - b.k)
     .map(t => `${tepi + t.k * sel + sel / 2},${tengahBaris(t.r)}`);
-  svg.append(gambar("path", { class: "jalur", pathLength: 1, d: "M" + titik.join(" L") }));
+  const jalur = gambar("path", { class: "jalur", d: "M" + titik.join(" L") });
+  svg.append(jalur);
 
   adegan.el = adegan.token.map(() => {
     const el = buat("span", "huruf");
@@ -447,43 +484,93 @@ function gambarPanggung() {
     return el;
   });
   kanvas.replaceChildren(svg, ...adegan.el);
+
+  // Set panjang path SVG untuk animasi strokeDashoffset GSAP
+  const totalLen = jalur.getTotalLength ? jalur.getTotalLength() : 1000;
+  gsap.set(jalur, { strokeDasharray: totalLen, strokeDashoffset: totalLen, opacity: 0 });
 }
 
-function keTahap(n) {
+function keTahap(n, instan = false) {
   tahapKe = n;
   const { token, el, sel, tepi, tinggiBaris, atas, tengah, zigzag, langkah } = adegan;
-  const jeda = Math.min(34, 800 / token.length);
+  const durasi = instan ? 0 : 1.15;
+  const jeda = instan ? 0 : Math.min(0.032, 0.75 / token.length);
+
   el.forEach((kotak, i) => {
     const t = token[i][n];
-    const y = t.r === undefined ? tengah : atas + t.r * tinggiBaris + tinggiBaris / 2 - 15;
-    kotak.style.transform = `translate(${tepi + t.k * sel}px, ${y}px)`;
-    kotak.style.transitionDelay = Math.round(t.k * jeda) + "ms";
-    const b = kotak.firstChild, huruf = t.h === " " ? "␣" : t.h === "\n" ? "↵" : t.h;
+    const targetX = tepi + t.k * sel;
+    const targetY = t.r === undefined ? tengah : atas + t.r * tinggiBaris + tinggiBaris / 2 - 15;
+
+    gsap.killTweensOf(kotak);
+    gsap.to(kotak, {
+      x: targetX,
+      y: targetY,
+      duration: durasi,
+      delay: t.k * jeda,
+      ease: "power3.inOut"
+    });
+
+    const b = kotak.firstChild;
+    const huruf = t.h === " " ? "␣" : t.h === "\n" ? "↵" : t.h;
     if (b.textContent !== huruf) {
       const lama = b.textContent;
       b.textContent = huruf;
-      b.classList.remove("balik");
-      if (lama) { void b.offsetWidth; b.classList.add("balik"); }
+      if (lama && !instan) {
+        gsap.fromTo(b,
+          { rotationX: 90, opacity: 0.4 },
+          { rotationX: 0, opacity: 1, duration: 0.65, delay: t.k * jeda, ease: "back.out(1.7)" }
+        );
+      }
     }
     kotak.classList.toggle("spasi", t.h === " " || t.h === "\n");
     kotak.classList.toggle("baru", Boolean(t.baru));
     kotak.style.setProperty("--warna", t.rail === undefined ? "transparent" : WARNA_RAIL[t.rail % WARNA_RAIL.length]);
     kotak.lastChild.textContent = t.c || "";
   });
-  $("kanvas").classList.toggle("zigzag", n === zigzag);
+
+  // Animasi rel & jalur zigzag menggunakan GSAP
+  const isZigzag = n === zigzag;
+  const rels = $("kanvas").querySelectorAll(".rel, .nomor");
+  const jalur = $("kanvas").querySelector(".jalur");
+  const totalLen = jalur?.getTotalLength ? jalur.getTotalLength() : 1000;
+
+  gsap.to(rels, { opacity: isZigzag ? 1 : 0, duration: instan ? 0 : 0.6 });
+  if (jalur) {
+    gsap.killTweensOf(jalur);
+    if (isZigzag) {
+      gsap.to(jalur, {
+        opacity: 0.65,
+        strokeDashoffset: 0,
+        duration: instan ? 0 : 1.9,
+        delay: instan ? 0 : 0.9,
+        ease: "power2.inOut"
+      });
+    } else {
+      gsap.to(jalur, {
+        opacity: 0,
+        strokeDashoffset: totalLen,
+        duration: instan ? 0 : 0.25
+      });
+    }
+  }
+
   [...$("tahapan").children].forEach((li, i) => {
     li.firstChild.classList.toggle("lewat", i < n);
     li.firstChild.setAttribute("aria-current", i === n ? "step" : "false");
   });
-  $("penjelasan").textContent = langkah[n][1];
+
+  // Transisi teks penjelasan
+  const elPenjelasan = $("penjelasan");
+  if (elPenjelasan.textContent !== langkah[n][1]) {
+    elPenjelasan.textContent = langkah[n][1];
+    if (!instan) {
+      gsap.fromTo(elPenjelasan, { opacity: 0, y: 4 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" });
+    }
+  }
 }
 
-// tampilkan satu tahap tanpa gerakan
 function lompat(n) {
-  $("kanvas").classList.add("diam");
-  keTahap(n);
-  void $("kanvas").offsetWidth;
-  $("kanvas").classList.remove("diam");
+  keTahap(n, true);
 }
 
 function berhenti() {
@@ -491,17 +578,15 @@ function berhenti() {
   antrean = [];
 }
 
-// diminta = tombol ditekan: animasi tetap jalan walau animasi sistem dimatikan
 function putar(diminta) {
   berhenti();
   if (!adegan) return;
-  $("panggung").classList.toggle("minta-gerak", diminta === true);
   if (tanpaGerak.matches && diminta !== true) return lompat(4);
   lompat(0);
   let waktu = 0;
   for (let n = 1; n <= 4; n++) {
-    waktu += n === 1 ? 1600 : n - 1 === adegan.zigzag ? 4800 : 3400;
-    antrean.push(setTimeout(keTahap, waktu, n));
+    waktu += n === 1 ? 1500 : n - 1 === adegan.zigzag ? 4600 : 3200;
+    antrean.push(setTimeout(() => keTahap(n, false), waktu));
   }
 }
 
@@ -520,7 +605,7 @@ function pasangPanggung(enk, teks, kata, angka, rail) {
   $("tahapan").replaceChildren(...adegan.langkah.map(([nama], n) => {
     const li = buat("li"), tombol = buat("button", "", nama);
     tombol.type = "button";
-    tombol.addEventListener("click", () => { berhenti(); keTahap(n); });
+    tombol.addEventListener("click", () => { berhenti(); keTahap(n, false); });
     li.append(tombol);
     return li;
   }));
@@ -528,7 +613,6 @@ function pasangPanggung(enk, teks, kata, angka, rail) {
   putar();
 }
 
-// gambar ulang kalau lebar panggung berubah (putar HP, buka panel)
 new ResizeObserver(() => {
   const lebar = $("layar").clientWidth;
   if (!adegan || !lebar || lebar === adegan.lebarLayar) return;
@@ -541,11 +625,27 @@ function galat(pesan) {
   $("galat").hidden = !pesan;
 }
 
+// --- PANEL RINCIAN & MENU SAMPING DENGAN GSAP ---
 function aturPanel(buka) {
-  $("panelKiri").classList.toggle("terbuka", buka);
+  const panel = $("panelKiri");
+  const durasi = tanpaGerak.matches ? 0 : 0.35;
   document.body.classList.toggle("panel-terbuka", buka);
-  // putar ulang animasi tahap saat panel dibuka
-  if (buka) $("daftarTahap").replaceChildren(...$("daftarTahap").children);
+
+  if (buka) {
+    panel.classList.add("terbuka");
+    gsap.to(panel, { x: "0%", duration: durasi, ease: "power3.out" });
+    gsap.fromTo("#daftarTahap .tahap",
+      { opacity: 0, y: 12 },
+      { opacity: 1, y: 0, duration: 0.4, stagger: 0.08, ease: "power2.out" }
+    );
+  } else {
+    gsap.to(panel, {
+      x: "-100%",
+      duration: durasi,
+      ease: "power3.in",
+      onComplete: () => panel.classList.remove("terbuka")
+    });
+  }
 }
 
 function pilihTab(idTab) {
@@ -557,6 +657,9 @@ function pilihTab(idTab) {
     const aktif = tombolId === idTab;
     $(tombolId).setAttribute("aria-selected", String(aktif));
     $(panelId).hidden = !aktif;
+    if (aktif && !tanpaGerak.matches) {
+      gsap.fromTo($(panelId), { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.25 });
+    }
   });
 }
 
@@ -602,7 +705,7 @@ function proses(mode) {
     enk ? t3 : t1);
 
   const urutan = enk ? [caesar, geser, zigzag] : [zigzag, geser, caesar];
-  urutan.forEach((el, i) => { el.style.setProperty("--urut", i); el.firstChild.textContent = (i + 1) + ". " + el.firstChild.textContent; });
+  urutan.forEach((el, i) => { el.firstChild.textContent = (i + 1) + ". " + el.firstChild.textContent; });
   $("daftarTahap").replaceChildren(...urutan);
 
   $("judulHasil").textContent = enk ? "Ciphertext" : "Plaintext";
@@ -617,16 +720,24 @@ function tandaiBasi() {
   $("catatan").hidden = false;
 }
 
-// menu samping
 function aturMenu(buka) {
+  const menu = $("menuSamping");
+  const tirai = $("tirai");
+  const durasi = tanpaGerak.matches ? 0 : 0.3;
+
   if (buka) {
     const aktif = !$("panelKiri").classList.contains("terbuka") ? "beranda"
       : $("tabProses").getAttribute("aria-selected") === "true" ? "proses" : "catatan";
     document.querySelectorAll("[data-aksi]").forEach(t => t.classList.toggle("aktif", t.dataset.aksi === aktif));
+    tirai.hidden = false;
+    menu.inert = false;
+    gsap.to(tirai, { opacity: 1, duration: durasi });
+    gsap.to(menu, { x: "0%", duration: durasi, ease: "power3.out" });
+  } else {
+    menu.inert = true;
+    gsap.to(tirai, { opacity: 0, duration: durasi, onComplete: () => { tirai.hidden = true; } });
+    gsap.to(menu, { x: "-100%", duration: durasi, ease: "power3.in" });
   }
-  $("menuSamping").classList.toggle("terbuka", buka);
-  $("menuSamping").inert = !buka;
-  $("tirai").hidden = !buka;
   $("btnMenu").setAttribute("aria-expanded", String(buka));
   $(buka ? "btnTutupMenu" : "btnMenu").focus();
 }
@@ -643,7 +754,7 @@ document.querySelectorAll("[data-aksi]").forEach(tombol => tombol.addEventListen
   aturMenu(false);
   if (aksi === "beranda") {
     aturPanel(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    lenis.scrollTo(0);
     return;
   }
   pilihTab(aksi === "proses" ? "tabProses" : "tabCatatan");
@@ -666,10 +777,12 @@ $("btnTutupPanel").addEventListener("click", () => aturPanel(false));
 $("tabProses").addEventListener("click", () => pilihTab("tabProses"));
 $("tabCatatan").addEventListener("click", () => pilihTab("tabCatatan"));
 
-// setelah menekan tombol, pastikan panggungnya kelihatan (penting di HP)
+// Smooth scroll menggunakan Lenis menuju panggung
 function jalankan(mode) {
   proses(mode);
-  if (!$("kanan").hidden) $("panggung").scrollIntoView({ behavior: tanpaGerak.matches ? "auto" : "smooth", block: "nearest" });
+  if (!$("kanan").hidden) {
+    lenis.scrollTo($("panggung"), { offset: -20, immediate: tanpaGerak.matches });
+  }
 }
 $("btnEnkripsi").addEventListener("click", () => jalankan("enkripsi"));
 $("btnDekripsi").addEventListener("click", () => jalankan("dekripsi"));
@@ -693,7 +806,7 @@ $("btnSalin").addEventListener("click", () => {
   else manual();
 });
 
-proses("enkripsi"); // contoh awal
+proses("enkripsi");
 </script>
 </body>
 </html>
