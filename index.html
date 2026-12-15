@@ -111,17 +111,27 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
 @media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); padding: 16px; } .atas p { display: none; } .layar { padding-inline: 4px; } }
 @media (max-width: 600px) { .tahapan button { min-height: 40px; text-align: center; } .tahapan button:not([aria-current="step"]) { font-size: 0; } .tahapan button::before { font-size: 13px; } .tahapan button:not([aria-current="step"])::before { content: counter(tahap); } .tahapan li:has([aria-current="step"]) { flex: 3 1 auto; } .tahapan li { flex: 1 1 0; } .keterangan p { min-height: 4.7em; } }
 
-.ikan-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-@media (max-width: 440px) { .ikan-grid { grid-template-columns: 1fr; } }
-.ikan-item { display: grid; gap: 2px; padding: 8px 10px; background: var(--mark); border: 1px solid var(--line); border-radius: 6px; font-size: 13px; }
-.ikan-item.kosong { opacity: .65; border-style: dashed; }
-.ikan-kepala { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: var(--mono); font-size: 12px; }
-.ikan-huruf { font-weight: 700; color: var(--accent); }
-.ikan-status { font-size: 11px; color: var(--muted); }
-.ikan-nama { font-weight: 600; color: var(--ink); }
-.ikan-aksi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.ikan-aksi button { padding: 6px 10px; font-size: 12px; }
-
+.ikan-kontrol { display: grid; gap: 8px; margin-top: 8px; }
+.ikan-cari { width: 100%; padding: 8px 10px; font: 13px var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+.ikan-filter { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip-rarity { padding: 4px 8px; font-size: 11px; font-weight: 600; border-radius: 99px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+.chip-rarity.aktif { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.ikan-list { display: grid; gap: 8px; margin-top: 10px; }
+.ikan-card { display: grid; gap: 6px; padding: 10px 12px; background: var(--mark); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; transition: border-color .2s, transform .15s; }
+.ikan-card:hover { border-color: var(--accent); }
+.ikan-atas { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ikan-judul { font: 700 14px var(--sans); color: var(--ink); }
+.badge-rarity { padding: 2px 8px; border-radius: 99px; font: 700 10px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+.r-common { background: rgba(163, 191, 232, .18); color: #cbd5e1; border: 1px solid rgba(163, 191, 232, .35); }
+.r-uncommon { background: rgba(74, 222, 128, .16); color: #86efac; border: 1px solid rgba(74, 222, 128, .4); }
+.r-rare { background: rgba(56, 189, 248, .18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, .45); }
+.r-epic { background: rgba(192, 132, 252, .18); color: #d8b4fe; border: 1px solid rgba(192, 132, 252, .45); }
+.r-legendary { background: rgba(250, 204, 21, .18); color: #fde047; border: 1px solid rgba(250, 204, 21, .45); }
+.r-mythic { background: rgba(248, 113, 113, .2); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .5); }
+.r-secret { background: rgba(45, 212, 191, .22); color: #5eead4; border: 1px solid #2dd4bf; box-shadow: 0 0 10px rgba(45, 212, 191, .2); }
+.ikan-lokasi { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.ikan-lokasi svg { width: 14px; height: 14px; color: var(--accent); }
+.ikan-hint { font-size: 11px; color: var(--muted); opacity: .8; }
 </style>
 </head>
 <body>
@@ -140,7 +150,7 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
   <button type="button" class="item" data-aksi="beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Beranda</button>
   <button type="button" class="item" data-aksi="proses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 5-9 5-9-5zM3 14l9 5 9-5"/></svg>Proses tiap tahap</button>
   <button type="button" class="item" data-aksi="catatan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg>Catatan algoritma</button>
-  <button type="button" class="item" data-aksi="ikan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c4-5 10-5 15 0-5 5-11 5-15 0zM18 12l3-3v6z"/></svg>Ikan A–Z (Fish It!)</button>
+  <button type="button" class="item" data-aksi="ikan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c4-5 10-5 15 0-5 5-11 5-15 0zM18 12l3-3v6z"/></svg>Katalog Ikan (Fish It!)</button>
   <hr>
   <h2>Contoh kunci</h2>
   <button type="button" class="item" data-kunci="KAFEIN,81042,4"><span class="bulat">K</span>Kafein</button>
@@ -215,7 +225,7 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
       Catatan algoritma
     </button>
     <button type="button" role="tab" class="tombol-tab" id="tabIkan" aria-selected="false" aria-controls="panelIkan">
-      Ikan A–Z
+      Katalog Ikan
     </button>
   </div>
 
@@ -392,8 +402,7 @@ function polaZigzag(teks, rail) {
   const pembungkus = buat("div", "gulung");
   const kisi = buat("div", "zigzag");
   [...teks].slice(0, 40).forEach((c, i) => {
-    const sel = buat("span", "", c === " " ? "␣" : c === "
-" ? "↵" : c);
+    const sel = buat("span", "", c === " " ? "␣" : c === "\n" ? "↵" : c);
     sel.style.gridColumn = i + 1;
     sel.style.gridRow = barisRail(i, rail) + 1;
     kisi.append(sel);
@@ -510,7 +519,6 @@ function gambarPanggung() {
   });
   kanvas.replaceChildren(svg, ...adegan.el);
 
-  // Set panjang path SVG untuk animasi strokeDashoffset GSAP
   const totalLen = jalur.getTotalLength ? jalur.getTotalLength() : 1000;
   gsap.set(jalur, { strokeDasharray: totalLen, strokeDashoffset: totalLen, opacity: 0 });
 }
@@ -553,7 +561,6 @@ function keTahap(n, instan = false) {
     kotak.lastChild.textContent = t.c || "";
   });
 
-  // Animasi rel & jalur zigzag menggunakan GSAP
   const isZigzag = n === zigzag;
   const rels = $("kanvas").querySelectorAll(".rel, .nomor");
   const jalur = $("kanvas").querySelector(".jalur");
@@ -584,7 +591,6 @@ function keTahap(n, instan = false) {
     li.firstChild.setAttribute("aria-current", i === n ? "step" : "false");
   });
 
-  // Transisi teks penjelasan
   const elPenjelasan = $("penjelasan");
   if (elPenjelasan.textContent !== langkah[n][1]) {
     elPenjelasan.textContent = langkah[n][1];
@@ -794,102 +800,7 @@ function sorotKunci(terpilih) {
 document.querySelectorAll("[data-kunci]").forEach(tombol => tombol.addEventListener("click", () => {
   [$("kata").value, $("angka").value, $("rail").value] = tombol.dataset.kunci.split(",");
   sorotKunci(tombol);
-  setTimeout(() => { aturMenu(false); 
-// --- FITUR DAFTAR IKAN A-Z (FISH IT!) ---
-const IKAN_FISH_IT = {
-  A: "Arowana",
-  B: null,
-  C: "Clownfish",
-  D: null,
-  E: null,
-  F: "Flame Angelfish",
-  G: null,
-  H: null,
-  I: null,
-  J: null,
-  K: null,
-  L: "Lobster",
-  M: null,
-  N: null,
-  O: null,
-  P: null,
-  Q: null,
-  R: null,
-  S: "Starfish",
-  T: null,
-  U: null,
-  V: null,
-  W: "Waveback Fish",
-  X: null,
-  Y: null,
-  Z: null
-};
-
-function renderIkanAz() {
-  const wadah = $("kontenIkanAz");
-  if (!wadah) return;
-
-  const hurufList = Object.keys(IKAN_FISH_IT);
-  const adaCount = hurufList.filter(h => Boolean(IKAN_FISH_IT[h])).length;
-
-  wadah.innerHTML = "";
-
-  const ringkasan = buat("div", "kartu-info");
-  ringkasan.append(
-    buat("h3", "", `Cek Nama Depan Ikan A–Z (${adaCount}/${hurufList.length} terkonfirmasi)`),
-    buat("p", "muted", "Tidak semua huruf punya nama ikan terkonfirmasi di Fish It!. Huruf yang kosong bisa kamu isi manual atau pakai nama ikan yang ada sebagai kata kunci enkripsi.")
-  );
-
-  const tombolBar = buat("div", "ikan-aksi");
-  const btnPakaiArowana = buat("button", "", "Pakai AROWANA jadi kunci");
-  btnPakaiArowana.type = "button";
-  btnPakaiArowana.addEventListener("click", () => {
-    $("kata").value = "AROWANA";
-    tandaiBasi();
-    proses("enkripsi");
-  });
-
-  const btnGabungIkan = buat("button", "", "Gabung huruf awal ikan ada");
-  btnGabungIkan.type = "button";
-  btnGabungIkan.addEventListener("click", () => {
-    const gabungan = hurufList.filter(h => Boolean(IKAN_FISH_IT[h])).join("");
-    $("kata").value = gabungan;
-    tandaiBasi();
-    proses("enkripsi");
-  });
-
-  tombolBar.append(btnPakaiArowana, btnGabungIkan);
-  ringkasan.append(tombolBar);
-
-  const grid = buat("div", "ikan-grid");
-  hurufList.forEach(huruf => {
-    const namaIkan = IKAN_FISH_IT[huruf];
-    const kartu = buat("div", "ikan-item" + (namaIkan ? "" : " kosong"));
-    const atas = buat("div", "ikan-kepala");
-    atas.append(
-      buat("span", "ikan-huruf", huruf),
-      buat("span", "ikan-status", namaIkan ? "Tercatat" : "Belum tercatat")
-    );
-    const bawah = buat("div", "ikan-nama", namaIkan || "— (kosong / huruf cadangan)");
-    kartu.append(atas, bawah);
-
-    if (namaIkan) {
-      kartu.style.cursor = "pointer";
-      kartu.title = `Klik untuk pakai ${namaIkan.toUpperCase()} sebagai kata kunci`;
-      kartu.addEventListener("click", () => {
-        $("kata").value = namaIkan.replace(/[^A-Za-z]/g, "").toUpperCase();
-        tandaiBasi();
-        proses("enkripsi");
-      });
-    }
-    grid.append(kartu);
-  });
-
-  wadah.append(ringkasan, grid);
-}
-renderIkanAz();
-
-proses("enkripsi"); }, 300);
+  setTimeout(() => { aturMenu(false); proses("enkripsi"); }, 300);
 }));
 ["kata", "angka", "rail"].forEach(id => $(id).addEventListener("input", () => sorotKunci(null)));
 
@@ -898,6 +809,107 @@ $("btnTutupPanel").addEventListener("click", () => aturPanel(false));
 $("tabProses").addEventListener("click", () => pilihTab("tabProses"));
 $("tabCatatan").addEventListener("click", () => pilihTab("tabCatatan"));
 $("tabIkan").addEventListener("click", () => pilihTab("tabIkan"));
+
+// --- KATALOG IKAN FISH IT! (NAMA, RARITY, LOKASI TANGKAP) ---
+const KATALOG_IKAN = [
+  { nama: "Clownfish", rarity: "Common", lokasi: "Fisherman Island / Coral Reefs" },
+  { nama: "Starfish", rarity: "Common", lokasi: "Fisherman Island / Ocean" },
+  { nama: "Arowana", rarity: "Uncommon", lokasi: "Tropical Grove / River" },
+  { nama: "Flame Angelfish", rarity: "Rare", lokasi: "Kohana / Kohana Volcano" },
+  { nama: "Chrome Tuna", rarity: "Rare", lokasi: "Ocean / Crater Island" },
+  { nama: "Lobster", rarity: "Epic", lokasi: "Coral Reefs / Esoteric Depths" },
+  { nama: "Waveback Fish", rarity: "Epic", lokasi: "Highwind Isles / Ocean" },
+  { nama: "Axolotl", rarity: "Legendary", lokasi: "Ancient Jungle / Lost Isle" },
+  { nama: "Lavafin Eel", rarity: "Legendary", lokasi: "Kohana Volcano" },
+  { nama: "Abyssal Angler", rarity: "Mythic", lokasi: "Esoteric Depths" },
+  { nama: "Cloudscale Koi", rarity: "Mythic", lokasi: "Cloudstone Temple" },
+  { nama: "Megalodon", rarity: "Secret", lokasi: "Ocean (Deep Water / Event)" },
+  { nama: "Ghostfinn Leviathan", rarity: "Secret", lokasi: "Lost Isle / Esoteric Depths" }
+];
+
+let filterRarity = "Semua";
+let kataCariIkan = "";
+
+function renderKatalogIkan() {
+  const wadah = $("kontenIkanAz");
+  if (!wadah) return;
+
+  const daftarRarity = ["Semua", "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Secret"];
+  const hasilFilter = KATALOG_IKAN.filter(item => {
+    const cocokRarity = filterRarity === "Semua" || item.rarity === filterRarity;
+    const q = kataCariIkan.toLowerCase();
+    const cocokTeks = !q || item.nama.toLowerCase().includes(q) || item.lokasi.toLowerCase().includes(q) || item.rarity.toLowerCase().includes(q);
+    return cocokRarity && cocokTeks;
+  });
+
+  wadah.innerHTML = "";
+
+  const headerInfo = buat("div", "kartu-info");
+  headerInfo.append(
+    buat("h3", "", `Katalog Ikan Fish It! (${hasilFilter.length} ikan)`),
+    buat("p", "muted", "Daftar nama ikan, tingkat rarity, dan spot lokasinya. Klik kartu ikan untuk langsung menjadikannya kata kunci enkripsi.")
+  );
+
+  const kontrol = buat("div", "ikan-kontrol");
+  const inputCari = buat("input", "ikan-cari");
+  inputCari.type = "search";
+  inputCari.placeholder = "Cari nama ikan atau lokasi (misal: Kohana, Secret)...";
+  inputCari.value = kataCariIkan;
+  inputCari.addEventListener("input", e => {
+    kataCariIkan = e.target.value;
+    renderKatalogIkan();
+    const baruInput = wadah.querySelector(".ikan-cari");
+    if (baruInput) {
+      baruInput.focus();
+      baruInput.setSelectionRange(kataCariIkan.length, kataCariIkan.length);
+    }
+  });
+
+  const barRarity = buat("div", "ikan-filter");
+  daftarRarity.forEach(r => {
+    const chip = buat("button", "chip-rarity" + (filterRarity === r ? " aktif" : ""), r);
+    chip.type = "button";
+    chip.addEventListener("click", () => {
+      filterRarity = r;
+      renderKatalogIkan();
+    });
+    barRarity.append(chip);
+  });
+
+  kontrol.append(inputCari, barRarity);
+  headerInfo.append(kontrol);
+
+  const list = buat("div", "ikan-list");
+  if (hasilFilter.length === 0) {
+    const kosong = buat("p", "muted", "Tidak ada ikan yang cocok dengan pencarian atau filter rarity tersebut.");
+    list.append(kosong);
+  } else {
+    hasilFilter.forEach(ikan => {
+      const card = buat("div", "ikan-card");
+      card.title = `Klik untuk pakai ${ikan.nama.toUpperCase()} sebagai kata kunci`;
+
+      const atas = buat("div", "ikan-atas");
+      const judul = buat("span", "ikan-judul", ikan.nama);
+      const badge = buat("span", `badge-rarity r-${ikan.rarity.toLowerCase()}`, ikan.rarity);
+      atas.append(judul, badge);
+
+      const lokasi = buat("div", "ikan-lokasi");
+      lokasi.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg><span>${ikan.lokasi}</span>`;
+
+      card.append(atas, lokasi);
+      card.addEventListener("click", () => {
+        $("kata").value = ikan.nama.replace(/[^A-Za-z]/g, "").toUpperCase();
+        tandaiBasi();
+        proses("enkripsi");
+      });
+
+      list.append(card);
+    });
+  }
+
+  wadah.append(headerInfo, list);
+}
+renderKatalogIkan();
 
 // Smooth scroll menggunakan Lenis menuju panggung
 function jalankan(mode) {
