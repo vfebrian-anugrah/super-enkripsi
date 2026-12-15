@@ -1045,7 +1045,9 @@ function sorotKunci(terpilih) {
 document.querySelectorAll("[data-kunci]").forEach(tombol => tombol.addEventListener("click", () => {
   [$("kata").value, $("angka").value, $("rail").value] = tombol.dataset.kunci.split(",");
   sorotKunci(tombol);
-  setTimeout(() => { aturMenu(false); 
+  setTimeout(() => { aturMenu(false); proses("enkripsi"); }, 300);
+}));
+
 // --- KATALOG IKAN FISH IT! (NAMA, RARITY, LOKASI TANGKAP) ---
 const KATALOG_IKAN = [
   // Common
@@ -1210,8 +1212,6 @@ function renderKatalogIkan() {
 
   wadah.append(headerInfo, list);
 }
-proses("enkripsi"); }, 300);
-}));
 
 renderKatalogIkan();
 ["kata", "angka", "rail"].forEach(id => $(id).addEventListener("input", () => sorotKunci(null)));
@@ -1266,6 +1266,3 @@ proses("enkripsi");
 </script>
 </body>
 </html>
-```[cite: 21]
-
-Sudah pas sesuai keinginanmu, atau ada detail animasi yang ingin diubah lagi?
