@@ -110,6 +110,18 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
 .menu-samping h2 { padding: 4px 10px; font-size: 12px; color: var(--muted); }
 @media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); padding: 16px; } .atas p { display: none; } .layar { padding-inline: 4px; } }
 @media (max-width: 600px) { .tahapan button { min-height: 40px; text-align: center; } .tahapan button:not([aria-current="step"]) { font-size: 0; } .tahapan button::before { font-size: 13px; } .tahapan button:not([aria-current="step"])::before { content: counter(tahap); } .tahapan li:has([aria-current="step"]) { flex: 3 1 auto; } .tahapan li { flex: 1 1 0; } .keterangan p { min-height: 4.7em; } }
+
+.ikan-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+@media (max-width: 440px) { .ikan-grid { grid-template-columns: 1fr; } }
+.ikan-item { display: grid; gap: 2px; padding: 8px 10px; background: var(--mark); border: 1px solid var(--line); border-radius: 6px; font-size: 13px; }
+.ikan-item.kosong { opacity: .65; border-style: dashed; }
+.ikan-kepala { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: var(--mono); font-size: 12px; }
+.ikan-huruf { font-weight: 700; color: var(--accent); }
+.ikan-status { font-size: 11px; color: var(--muted); }
+.ikan-nama { font-weight: 600; color: var(--ink); }
+.ikan-aksi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.ikan-aksi button { padding: 6px 10px; font-size: 12px; }
+
 </style>
 </head>
 <body>
@@ -128,11 +140,17 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
   <button type="button" class="item" data-aksi="beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Beranda</button>
   <button type="button" class="item" data-aksi="proses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 5-9 5-9-5zM3 14l9 5 9-5"/></svg>Proses tiap tahap</button>
   <button type="button" class="item" data-aksi="catatan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg>Catatan algoritma</button>
+  <button type="button" class="item" data-aksi="ikan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c4-5 10-5 15 0-5 5-11 5-15 0zM18 12l3-3v6z"/></svg>Ikan A–Z (Fish It!)</button>
   <hr>
   <h2>Contoh kunci</h2>
   <button type="button" class="item" data-kunci="KAFEIN,81042,4"><span class="bulat">K</span>Kafein</button>
   <button type="button" class="item" data-kunci="TETRIS,1984,4"><span class="bulat">T</span>Tetris</button>
   <button type="button" class="item" data-kunci="ROBLOX,2006,6"><span class="bulat">R</span>Roblox</button>
+  <hr>
+  <h2>Contoh kunci Fish It!</h2>
+  <button type="button" class="item" data-kunci="AROWANA,2468,4"><span class="bulat">A</span>Arowana</button>
+  <button type="button" class="item" data-kunci="CLOWNFISH,1357,5"><span class="bulat">C</span>Clownfish</button>
+  <button type="button" class="item" data-kunci="MEGALODON,9021,6"><span class="bulat">M</span>Megalodon</button>
   <hr>
   <a class="item" href="https://github.com/vfebrian-anugrah/super-enkripsi" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg>Kode di GitHub</a>
 </nav>
@@ -196,11 +214,18 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
     <button type="button" role="tab" class="tombol-tab" id="tabCatatan" aria-selected="false" aria-controls="panelCatatan">
       Catatan algoritma
     </button>
+    <button type="button" role="tab" class="tombol-tab" id="tabIkan" aria-selected="false" aria-controls="panelIkan">
+      Ikan A–Z
+    </button>
   </div>
 
   <div class="isi-panel">
     <div class="isi-tab" id="panelProses" role="tabpanel" aria-labelledby="tabProses">
       <div id="daftarTahap" style="display:grid;gap:20px;min-width:0"></div>
+    </div>
+
+    <div class="isi-tab" id="panelIkan" role="tabpanel" aria-labelledby="tabIkan" hidden>
+      <div class="daftar-ringkas" id="kontenIkanAz"></div>
     </div>
 
     <div class="isi-tab" id="panelCatatan" role="tabpanel" aria-labelledby="tabCatatan" hidden>
@@ -651,7 +676,8 @@ function aturPanel(buka) {
 function pilihTab(idTab) {
   const tabs = [
     ["tabProses", "panelProses"],
-    ["tabCatatan", "panelCatatan"]
+    ["tabCatatan", "panelCatatan"],
+    ["tabIkan", "panelIkan"]
   ];
   tabs.forEach(([tombolId, panelId]) => {
     const aktif = tombolId === idTab;
@@ -757,7 +783,7 @@ document.querySelectorAll("[data-aksi]").forEach(tombol => tombol.addEventListen
     lenis.scrollTo(0);
     return;
   }
-  pilihTab(aksi === "proses" ? "tabProses" : "tabCatatan");
+  pilihTab(aksi === "proses" ? "tabProses" : aksi === "ikan" ? "tabIkan" : "tabCatatan");
   aturPanel(true);
 }));
 
@@ -768,7 +794,102 @@ function sorotKunci(terpilih) {
 document.querySelectorAll("[data-kunci]").forEach(tombol => tombol.addEventListener("click", () => {
   [$("kata").value, $("angka").value, $("rail").value] = tombol.dataset.kunci.split(",");
   sorotKunci(tombol);
-  setTimeout(() => { aturMenu(false); proses("enkripsi"); }, 300);
+  setTimeout(() => { aturMenu(false); 
+// --- FITUR DAFTAR IKAN A-Z (FISH IT!) ---
+const IKAN_FISH_IT = {
+  A: "Arowana",
+  B: null,
+  C: "Clownfish",
+  D: null,
+  E: null,
+  F: "Flame Angelfish",
+  G: null,
+  H: null,
+  I: null,
+  J: null,
+  K: null,
+  L: "Lobster",
+  M: null,
+  N: null,
+  O: null,
+  P: null,
+  Q: null,
+  R: null,
+  S: "Starfish",
+  T: null,
+  U: null,
+  V: null,
+  W: "Waveback Fish",
+  X: null,
+  Y: null,
+  Z: null
+};
+
+function renderIkanAz() {
+  const wadah = $("kontenIkanAz");
+  if (!wadah) return;
+
+  const hurufList = Object.keys(IKAN_FISH_IT);
+  const adaCount = hurufList.filter(h => Boolean(IKAN_FISH_IT[h])).length;
+
+  wadah.innerHTML = "";
+
+  const ringkasan = buat("div", "kartu-info");
+  ringkasan.append(
+    buat("h3", "", `Cek Nama Depan Ikan A–Z (${adaCount}/${hurufList.length} terkonfirmasi)`),
+    buat("p", "muted", "Tidak semua huruf punya nama ikan terkonfirmasi di Fish It!. Huruf yang kosong bisa kamu isi manual atau pakai nama ikan yang ada sebagai kata kunci enkripsi.")
+  );
+
+  const tombolBar = buat("div", "ikan-aksi");
+  const btnPakaiArowana = buat("button", "", "Pakai AROWANA jadi kunci");
+  btnPakaiArowana.type = "button";
+  btnPakaiArowana.addEventListener("click", () => {
+    $("kata").value = "AROWANA";
+    tandaiBasi();
+    proses("enkripsi");
+  });
+
+  const btnGabungIkan = buat("button", "", "Gabung huruf awal ikan ada");
+  btnGabungIkan.type = "button";
+  btnGabungIkan.addEventListener("click", () => {
+    const gabungan = hurufList.filter(h => Boolean(IKAN_FISH_IT[h])).join("");
+    $("kata").value = gabungan;
+    tandaiBasi();
+    proses("enkripsi");
+  });
+
+  tombolBar.append(btnPakaiArowana, btnGabungIkan);
+  ringkasan.append(tombolBar);
+
+  const grid = buat("div", "ikan-grid");
+  hurufList.forEach(huruf => {
+    const namaIkan = IKAN_FISH_IT[huruf];
+    const kartu = buat("div", "ikan-item" + (namaIkan ? "" : " kosong"));
+    const atas = buat("div", "ikan-kepala");
+    atas.append(
+      buat("span", "ikan-huruf", huruf),
+      buat("span", "ikan-status", namaIkan ? "Tercatat" : "Belum tercatat")
+    );
+    const bawah = buat("div", "ikan-nama", namaIkan || "— (kosong / huruf cadangan)");
+    kartu.append(atas, bawah);
+
+    if (namaIkan) {
+      kartu.style.cursor = "pointer";
+      kartu.title = `Klik untuk pakai ${namaIkan.toUpperCase()} sebagai kata kunci`;
+      kartu.addEventListener("click", () => {
+        $("kata").value = namaIkan.replace(/[^A-Za-z]/g, "").toUpperCase();
+        tandaiBasi();
+        proses("enkripsi");
+      });
+    }
+    grid.append(kartu);
+  });
+
+  wadah.append(ringkasan, grid);
+}
+renderIkanAz();
+
+proses("enkripsi"); }, 300);
 }));
 ["kata", "angka", "rail"].forEach(id => $(id).addEventListener("input", () => sorotKunci(null)));
 
@@ -776,6 +897,7 @@ $("btnRincian").addEventListener("click", () => { pilihTab("tabProses"); aturPan
 $("btnTutupPanel").addEventListener("click", () => aturPanel(false));
 $("tabProses").addEventListener("click", () => pilihTab("tabProses"));
 $("tabCatatan").addEventListener("click", () => pilihTab("tabCatatan"));
+$("tabIkan").addEventListener("click", () => pilihTab("tabIkan"));
 
 // Smooth scroll menggunakan Lenis menuju panggung
 function jalankan(mode) {
