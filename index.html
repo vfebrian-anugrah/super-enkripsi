@@ -866,7 +866,8 @@ function aturMenu(buka) {
 
   if (buka) {
     const aktif = !$("panelKiri").classList.contains("terbuka") ? "beranda"
-      : $("tabProses").getAttribute("aria-selected") === "true" ? "proses" : "catatan";
+      : $("tabProses").getAttribute("aria-selected") === "true" ? "proses"
+      : $("tabIkan").getAttribute("aria-selected") === "true" ? "ikan" : "catatan";
     document.querySelectorAll("[data-aksi]").forEach(t => t.classList.toggle("aktif", t.dataset.aksi === aktif));
     tirai.hidden = false;
     menu.inert = false;
@@ -907,7 +908,12 @@ function sorotKunci(terpilih) {
 document.querySelectorAll("[data-kunci]").forEach(tombol => tombol.addEventListener("click", () => {
   [$("kata").value, $("angka").value, $("rail").value] = tombol.dataset.kunci.split(",");
   sorotKunci(tombol);
-  setTimeout(() => { aturMenu(false); 
+  setTimeout(() => {
+    aturMenu(false);
+    proses("enkripsi");
+  }, 300);
+}));
+
 // --- KATALOG IKAN FISH IT! (NAMA, RARITY, LOKASI TANGKAP) ---
 const KATALOG_IKAN = [
   // Common
@@ -1072,10 +1078,9 @@ function renderKatalogIkan() {
 
   wadah.append(headerInfo, list);
 }
+
 renderKatalogIkan();
 
-proses("enkripsi"); }, 300);
-}));
 ["kata", "angka", "rail"].forEach(id => $(id).addEventListener("input", () => sorotKunci(null)));
 
 $("btnRincian").addEventListener("click", () => { pilihTab("tabProses"); aturPanel(true); });
