@@ -152,6 +152,11 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
   <button type="button" class="item" data-aksi="catatan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg>Catatan algoritma</button>
   <button type="button" class="item" data-aksi="ikan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c4-5 10-5 15 0-5 5-11 5-15 0zM18 12l3-3v6z"/></svg>Katalog Ikan (Fish It!)</button>
   <hr>
+  <h2>Contoh kunci</h2>
+  <button type="button" class="item" data-kunci="KAFEIN,81042,4"><span class="bulat">K</span>Kafein</button>
+  <button type="button" class="item" data-kunci="TETRIS,1984,4"><span class="bulat">T</span>Tetris</button>
+  <button type="button" class="item" data-kunci="ROBLOX,2006,6"><span class="bulat">R</span>Roblox</button>
+  <hr>
   <h2>Contoh kunci Fish It!</h2>
   <button type="button" class="item" data-kunci="AROWANA,2468,4"><span class="bulat">A</span>Arowana</button>
   <button type="button" class="item" data-kunci="CLOWNFISH,1357,5"><span class="bulat">C</span>Clownfish</button>
@@ -202,11 +207,6 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
         <button type="button" id="btnSalin">Salin hasil</button>
         <button type="button" id="btnPakai">Pakai sebagai teks input</button>
       </div>
-      <details open style="margin-top:6px;background:var(--stage);border:1px solid var(--line);border-radius:10px;padding:14px 16px;">
-        <summary style="cursor:pointer;font-weight:600;font-size:14px;color:var(--accent);">Proses Tiap Tahap &amp; Penjelasan Rinci Enkripsi / Dekripsi</summary>
-        <div id="ringkasanCaraKerja" style="margin-top:12px;font-size:13px;color:var(--muted);display:grid;gap:12px;"></div>
-        <div id="prosesBawah" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line);display:grid;gap:18px;"></div>
-      </details>
     </section>
   </div>
 </main>
@@ -232,7 +232,6 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
   <div class="isi-panel">
     <div class="isi-tab" id="panelProses" role="tabpanel" aria-labelledby="tabProses">
       <div id="daftarTahap" style="display:grid;gap:20px;min-width:0"></div>
-      <div id="penjelasanRumus" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line);display:grid;gap:10px;"></div>
     </div>
 
     <div class="isi-tab" id="panelIkan" role="tabpanel" aria-labelledby="tabIkan" hidden>
@@ -242,28 +241,16 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
     <div class="isi-tab" id="panelCatatan" role="tabpanel" aria-labelledby="tabCatatan" hidden>
       <div class="daftar-ringkas">
         <div class="kartu-info">
-          <h3>Cara Mendapatkan Hasil Enkripsi (Plaintext &rarr; Ciphertext)</h3>
-          <p class="muted">Enkripsi dilakukan secara berurutan melalui 3 lapis pengamanan:</p>
-          <ol class="muted" style="padding-left:18px;margin:6px 0 0;display:grid;gap:6px;">
-            <li><strong>Lapis 1 &mdash; Caesar Monoalphabetic:</strong> Ambil huruf unik dari <em>Kata Kunci</em> (tanpa duplikat), lalu lanjutkan dengan sisa huruf A&ndash;Z yang belum terpakai untuk membentuk tabel substitusi 26 huruf. Setiap huruf pada teks asli diganti dengan huruf pasangannya pada tabel tersebut.</li>
-            <li><strong>Lapis 2 &mdash; Gronsfeld Cipher:</strong> Hasil dari Lapis 1 digeser <strong>maju</strong> di alfabet sesuai urutan digit pada <em>Angka Gronsfeld</em> (diulang terus sepanjang teks). Rumus: <code class="mono">(PosisiHuruf + DigitKunci) mod 26</code>. Spasi, angka, dan tanda baca tidak ikut digeser.</li>
-            <li><strong>Lapis 3 &mdash; Rail Fence Cipher:</strong> Hasil dari Lapis 2 ditulis membentuk pola <strong>zigzag</strong> turun-naik sebanyak baris <em>Jumlah Rail</em>. Setelah semua karakter tertulis, hasilnya dibaca mendatar <strong>baris per baris dari baris teratas ke terbawah</strong> untuk menghasilkan <em>Ciphertext</em> akhir.</li>
-          </ol>
+          <h3>1. Caesar monoalphabetic</h3>
+          <p class="muted">Menyusun alfabet sandi dari huruf unik kunci 1 diikuti sisa huruf A–Z.</p>
         </div>
-
         <div class="kartu-info">
-          <h3>Cara Mendapatkan Hasil Dekripsi (Ciphertext &rarr; Plaintext)</h3>
-          <p class="muted">Dekripsi membalik urutan proses dari Lapis 3 kembali ke Lapis 1 dengan kunci yang sama persis:</p>
-          <ol class="muted" style="padding-left:18px;margin:6px 0 0;display:grid;gap:6px;">
-            <li><strong>Langkah 1 &mdash; Balik Rail Fence:</strong> Hitung panjang teks sandi dan petakan jalur zigzag sesuai <em>Jumlah Rail</em> untuk mengetahui berapa karakter di tiap baris. Isi karakter <em>Ciphertext</em> ke masing-masing baris, lalu baca mengikuti arah <strong>zigzag dari kiri ke kanan</strong>.</li>
-            <li><strong>Langkah 2 &mdash; Balik Gronsfeld:</strong> Setiap huruf hasil langkah pertama digeser <strong>mundur</strong> sesuai urutan digit <em>Angka Gronsfeld</em>. Rumus: <code class="mono">(PosisiHuruf &minus; DigitKunci + 26) mod 26</code>.</li>
-            <li><strong>Langkah 3 &mdash; Balik Caesar Monoalphabetic:</strong> Susun kembali tabel alfabet sandi dari <em>Kata Kunci</em>, lalu cari posisi setiap huruf pada baris sandi dan kembalikan ke huruf alfabet normal (A&ndash;Z) untuk mendapatkan <em>Plaintext</em> asli.</li>
-          </ol>
+          <h3>2. Gronsfeld</h3>
+          <p class="muted">Menggeser huruf latin maju (enkripsi) atau mundur (dekripsi) mengikuti digit kunci 2 berulang.</p>
         </div>
-
-        <div class="kartu-info" style="border-bottom:0;padding-bottom:0;">
-          <h3>Ringkasan Urutan Lapisan</h3>
-          <p class="mono" style="font-size:12px;background:var(--mark);padding:8px 10px;border-radius:6px;">Enkripsi : Teks &rarr; Caesar &rarr; Gronsfeld (+) &rarr; Rail Fence &rarr; Sandi&#10;Dekripsi : Sandi &rarr; Balik Rail &rarr; Gronsfeld (&minus;) &rarr; Balik Caesar &rarr; Teks</p>
+        <div class="kartu-info">
+          <h3>3. Rail fence</h3>
+          <p class="muted">Menyusun karakter pada pola zigzag sebanyak kunci 3 baris, lalu membacanya baris per baris.</p>
         </div>
       </div>
     </div>
@@ -532,7 +519,6 @@ function gambarPanggung() {
   });
   kanvas.replaceChildren(svg, ...adegan.el);
 
-  // Set panjang path SVG untuk animasi strokeDashoffset GSAP
   const totalLen = jalur.getTotalLength ? jalur.getTotalLength() : 1000;
   gsap.set(jalur, { strokeDasharray: totalLen, strokeDashoffset: totalLen, opacity: 0 });
 }
@@ -575,7 +561,6 @@ function keTahap(n, instan = false) {
     kotak.lastChild.textContent = t.c || "";
   });
 
-  // Animasi rel & jalur zigzag menggunakan GSAP
   const isZigzag = n === zigzag;
   const rels = $("kanvas").querySelectorAll(".rel, .nomor");
   const jalur = $("kanvas").querySelector(".jalur");
@@ -606,7 +591,6 @@ function keTahap(n, instan = false) {
     li.firstChild.setAttribute("aria-current", i === n ? "step" : "false");
   });
 
-  // Transisi teks penjelasan
   const elPenjelasan = $("penjelasan");
   if (elPenjelasan.textContent !== langkah[n][1]) {
     elPenjelasan.textContent = langkah[n][1];
@@ -756,102 +740,6 @@ function proses(mode) {
   urutan.forEach((el, i) => { el.firstChild.textContent = (i + 1) + ". " + el.firstChild.textContent; });
   $("daftarTahap").replaceChildren(...urutan);
 
-  const kotakRumus = $("penjelasanRumus");
-  if (kotakRumus) {
-    kotakRumus.innerHTML = "";
-    const judulRumus = buat("h3", "", enk ? "Bagaimana hasil enkripsi di atas didapatkan?" : "Bagaimana hasil dekripsi di atas didapatkan?");
-    const daftarLangkah = buat("ol", "muted");
-    daftarLangkah.style.cssText = "padding-left:18px;margin:0;display:grid;gap:8px;font-size:13px;";
-
-    if (enk) {
-      daftarLangkah.innerHTML = `
-        <li><strong>Tahap 1 (Caesar Monoalphabetic):</strong> Kata kunci <code class="mono">${kata.toUpperCase()}</code> disusun menjadi abjad sandi <code class="mono">${sandi}</code>. Setiap huruf pada teks asli diganti berdasarkan pemetaan abjad ini sehingga menghasilkan <code class="mono">${t1}</code>.</li>
-        <li><strong>Tahap 2 (Gronsfeld +${angka}):</strong> Tiap huruf dari hasil tahap 1 digeser maju sejauh digit kunci <code class="mono">${angka}</code> secara berulang (spasi &amp; simbol tetap), menghasilkan <code class="mono">${t2}</code>.</li>
-        <li><strong>Tahap 3 (Rail Fence ${rail} baris):</strong> Karakter <code class="mono">${t2}</code> disusun membentuk pola zigzag pada <strong>${rail} baris</strong>, lalu dibaca berurutan dari baris ke-1 hingga baris ke-${rail} sehingga terbentuk ciphertext akhir <code class="mono">${t3}</code>.</li>
-      `;
-    } else {
-      daftarLangkah.innerHTML = `
-        <li><strong>Tahap 1 (Balik Rail Fence ${rail} baris):</strong> Panjang teks sandi dipetakan kembali ke pola zigzag <strong>${rail} baris</strong>, diisi per baris, lalu dibaca mengikuti arah zigzag dari kiri ke kanan menghasilkan <code class="mono">${t1}</code>.</li>
-        <li><strong>Tahap 2 (Balik Gronsfeld &minus;${angka}):</strong> Tiap huruf pada <code class="mono">${t1}</code> digeser mundur sesuai digit kunci <code class="mono">${angka}</code> secara berulang, menghasilkan <code class="mono">${t2}</code>.</li>
-        <li><strong>Tahap 3 (Balik Caesar Monoalphabetic):</strong> Menggunakan abjad sandi <code class="mono">${sandi}</code> dari kata kunci <code class="mono">${kata.toUpperCase()}</code>, setiap huruf dikembalikan ke huruf abjad normal (A&ndash;Z) sehingga pesan asli <code class="mono">${t3}</code> pulih kembali.</li>
-      `;
-    }
-    kotakRumus.append(judulRumus, daftarLangkah);
-  }
-
-  const buatBlokTahap = () => {
-    const c = blok(
-      enk ? "Caesar monoalphabetic" : "Balik Caesar monoalphabetic",
-      enk
-        ? `Kata kunci "${kata.toUpperCase()}" disusun tanpa huruf berulang menjadi abjad sandi (${sandi}). Setiap huruf pada baris atas (asli) diganti dengan huruf pasangannya di baris bawah (sandi).`
-        : `Setiap huruf sandi pada baris atas dicari posisinya pada abjad sandi (${sandi}) lalu dikembalikan ke huruf alfabet normal A–Z di baris bawah.`,
-      enk ? tabelAbjad(ABJAD, sandi) : tabelAbjad(sandi, ABJAD),
-      enk ? t1 : t3
-    );
-    const g = blok(
-      enk ? "Gronsfeld" : "Balik Gronsfeld",
-      enk
-        ? `Setiap huruf dari tahap 1 digeser MAJU di alfabet sejauh digit kunci "${angka}" secara berulang dengan rumus (Posisi + Digit) mod 26. Spasi, angka, dan tanda baca tidak berubah (tampil 12 huruf pertama).`
-        : `Setiap huruf dari tahap 1 digeser MUNDUR di alfabet sejauh digit kunci "${angka}" secara berulang dengan rumus (Posisi − Digit + 26) mod 26 (tampil 12 huruf pertama).`,
-      tabelGeser(t1, t2, angka, enk ? "+" : "−"),
-      t2
-    );
-    const z = blok(
-      enk ? "Rail fence" : "Balik rail fence",
-      enk
-        ? `Seluruh karakter hasil tahap 2 ditulis membentuk jalur zigzag turun-naik sebanyak ${rail} baris, lalu dibaca mendatar baris per baris dari baris ke-1 hingga baris ke-${rail} (tampil 40 karakter pertama).`
-        : `Panjang teks sandi (${[...teks].length} karakter) dipetakan ke pola zigzag ${rail} baris untuk menentukan jumlah karakter tiap baris, diisi per baris, lalu dibaca mengikuti alur zigzag dari kiri ke kanan (tampil 40 karakter pertama).`,
-      polaZigzag(enk ? t2 : t1, rail),
-      enk ? t3 : t1
-    );
-    const list = enk ? [c, g, z] : [z, g, c];
-    list.forEach((el, i) => { el.firstChild.textContent = (i + 1) + ". " + el.firstChild.textContent; });
-    return list;
-  };
-
-  const wadahBawah = $("prosesBawah");
-  if (wadahBawah) {
-    wadahBawah.replaceChildren(...buatBlokTahap());
-  }
-
-  const ringkasan = $("ringkasanCaraKerja");
-  if (ringkasan) {
-    const hurufUnikKunci = [...new Set([...kata.toUpperCase()].filter(c => ABJAD.includes(c)))].join("");
-    const jumlahKarakter = [...teks].length;
-    const jumlahHuruf = [...teks].filter(hurufLatin).length;
-    if (enk) {
-      ringkasan.innerHTML = `
-        <div style="background:var(--mark);padding:10px 12px;border-radius:6px;display:grid;gap:6px;">
-          <p style="color:var(--ink);"><strong>Ringkasan Parameter Enkripsi:</strong></p>
-          <p>&bull; <strong>Input Plaintext:</strong> <span class="mono" style="color:var(--ink)">"${teks}"</span> (${jumlahKarakter} karakter total, ${jumlahHuruf} huruf diproses sandi, ${jumlahKarakter - jumlahHuruf} spasi/simbol tetap).</p>
-          <p>&bull; <strong>Kunci 1 (Caesar):</strong> Kata kunci <code class="mono">${kata.toUpperCase()}</code> &rarr; huruf unik <code class="mono">${hurufUnikKunci}</code> + sisa A&ndash;Z &rarr; Abjad Sandi: <code class="mono" style="color:var(--accent)">${sandi}</code>.</p>
-          <p>&bull; <strong>Kunci 2 (Gronsfeld):</strong> Pola pergeseran maju <code class="mono">+${angka.split("").join(", +")}</code> (berulang setiap ${angka.length} huruf).</p>
-          <p>&bull; <strong>Kunci 3 (Rail Fence):</strong> Pola zigzag <code class="mono">${rail} baris</code> (periode naik-turun = ${2 * (rail - 1)} langkah).</p>
-        </div>
-        <div style="display:grid;gap:6px;padding-left:4px;">
-          <p><strong style="color:var(--ink);">Tahap 1 &mdash; Substitusi Caesar Monoalphabetic:</strong> Mengganti tiap huruf A&ndash;Z ke abjad sandi menghasilkan <span class="mono" style="color:var(--ink)">${t1}</span></p>
-          <p><strong style="color:var(--ink);">Tahap 2 &mdash; Pergeseran Gronsfeld (+${angka}):</strong> Menggeser maju tiap huruf tahap 1 menghasilkan <span class="mono" style="color:var(--ink)">${t2}</span></p>
-          <p><strong style="color:var(--ink);">Tahap 3 &mdash; Transposisi Rail Fence (${rail} baris):</strong> Menyusun zigzag lalu membaca baris 1 sampai ${rail} menghasilkan Ciphertext akhir <span class="mono" style="color:var(--accent)">${t3}</span></p>
-        </div>
-      `;
-    } else {
-      ringkasan.innerHTML = `
-        <div style="background:var(--mark);padding:10px 12px;border-radius:6px;display:grid;gap:6px;">
-          <p style="color:var(--ink);"><strong>Ringkasan Parameter Dekripsi:</strong></p>
-          <p>&bull; <strong>Input Ciphertext:</strong> <span class="mono" style="color:var(--ink)">"${teks}"</span> (${jumlahKarakter} karakter total, ${jumlahHuruf} huruf disandikan).</p>
-          <p>&bull; <strong>Kunci 3 Dibuka Dulu (Balik Rail Fence):</strong> Merekonstruksi jalur zigzag <code class="mono">${rail} baris</code> sepanjang ${jumlahKarakter} karakter.</p>
-          <p>&bull; <strong>Kunci 2 Dibuka Kedua (Balik Gronsfeld):</strong> Pola pergeseran mundur <code class="mono">&minus;${angka.split("").join(", &minus;")}</code> (berulang setiap ${angka.length} huruf).</p>
-          <p>&bull; <strong>Kunci 1 Dibuka Terakhir (Balik Caesar):</strong> Membalikkan abjad sandi <code class="mono">${sandi}</code> kembali ke alfabet normal A&ndash;Z.</p>
-        </div>
-        <div style="display:grid;gap:6px;padding-left:4px;">
-          <p><strong style="color:var(--ink);">Tahap 1 &mdash; Balik Rail Fence (${rail} baris):</strong> Mengembalikan susunan baris ke urutan zigzag asli menghasilkan <span class="mono" style="color:var(--ink)">${t1}</span></p>
-          <p><strong style="color:var(--ink);">Tahap 2 &mdash; Balik Gronsfeld (&minus;${angka}):</strong> Menggeser mundur tiap huruf tahap 1 menghasilkan <span class="mono" style="color:var(--ink)">${t2}</span></p>
-          <p><strong style="color:var(--ink);">Tahap 3 &mdash; Balik Caesar Monoalphabetic:</strong> Mengembalikan ke huruf alfabet normal A&ndash;Z menghasilkan Plaintext asli <span class="mono" style="color:var(--accent)">${t3}</span></p>
-        </div>
-      `;
-    }
-  }
-
   $("judulHasil").textContent = enk ? "Ciphertext" : "Plaintext";
   $("hasil").value = t3;
   $("btnSalin").textContent = "Salin hasil";
@@ -924,83 +812,19 @@ $("tabIkan").addEventListener("click", () => pilihTab("tabIkan"));
 
 // --- KATALOG IKAN FISH IT! (NAMA, RARITY, LOKASI TANGKAP) ---
 const KATALOG_IKAN = [
-  // Common
   { nama: "Clownfish", rarity: "Common", lokasi: "Fisherman Island / Coral Reefs" },
   { nama: "Starfish", rarity: "Common", lokasi: "Fisherman Island / Ocean" },
-  { nama: "Anchovy", rarity: "Common", lokasi: "Fisherman Island / Dock" },
-  { nama: "Sardine", rarity: "Common", lokasi: "Ocean / Fisherman Island" },
-  { nama: "Guppy", rarity: "Common", lokasi: "Tropical Grove / Freshwater" },
-  { nama: "Goldfish", rarity: "Common", lokasi: "Fisherman Island / Pond" },
-  { nama: "Minnow", rarity: "Common", lokasi: "Tropical Grove / River" },
-  { nama: "Blue Tang", rarity: "Common", lokasi: "Coral Reefs" },
-  { nama: "Shrimp", rarity: "Common", lokasi: "Fisherman Island / Shallow Water" },
-  { nama: "Mackerel", rarity: "Common", lokasi: "Ocean" },
-
-  // Uncommon
   { nama: "Arowana", rarity: "Uncommon", lokasi: "Tropical Grove / River" },
-  { nama: "Red Snapper", rarity: "Uncommon", lokasi: "Ocean / Crater Island" },
-  { nama: "Pufferfish", rarity: "Uncommon", lokasi: "Coral Reefs / Kohana" },
-  { nama: "Sea Bass", rarity: "Uncommon", lokasi: "Ocean / Fisherman Island" },
-  { nama: "Catfish", rarity: "Uncommon", lokasi: "Ancient Jungle / Swamp" },
-  { nama: "Butterflyfish", rarity: "Uncommon", lokasi: "Coral Reefs" },
-  { nama: "Moorish Idol", rarity: "Uncommon", lokasi: "Coral Reefs / Kohana" },
-  { nama: "Barracuda", rarity: "Uncommon", lokasi: "Ocean / Highwind Isles" },
-  { nama: "Salmon", rarity: "Uncommon", lokasi: "Tropical Grove / Waterfall" },
-  { nama: "Crab", rarity: "Uncommon", lokasi: "Fisherman Island / Beach" },
-
-  // Rare
   { nama: "Flame Angelfish", rarity: "Rare", lokasi: "Kohana / Kohana Volcano" },
   { nama: "Chrome Tuna", rarity: "Rare", lokasi: "Ocean / Crater Island" },
-  { nama: "Lionfish", rarity: "Rare", lokasi: "Coral Reefs / Esoteric Depths" },
-  { nama: "Electric Eel", rarity: "Rare", lokasi: "Ancient Jungle / Deep River" },
-  { nama: "Swordfish", rarity: "Rare", lokasi: "Ocean (Open Sea)" },
-  { nama: "Stingray", rarity: "Rare", lokasi: "Coral Reefs / Ocean" },
-  { nama: "Anglerfish", rarity: "Rare", lokasi: "Esoteric Depths" },
-  { nama: "Magma Bass", rarity: "Rare", lokasi: "Kohana Volcano" },
-  { nama: "Piranha", rarity: "Rare", lokasi: "Ancient Jungle" },
-  { nama: "Seahorse", rarity: "Rare", lokasi: "Coral Reefs / Lost Isle" },
-
-  // Epic
   { nama: "Lobster", rarity: "Epic", lokasi: "Coral Reefs / Esoteric Depths" },
   { nama: "Waveback Fish", rarity: "Epic", lokasi: "Highwind Isles / Ocean" },
-  { nama: "Obsidian Grouper", rarity: "Epic", lokasi: "Kohana Volcano" },
-  { nama: "Manta Ray", rarity: "Epic", lokasi: "Ocean / Highwind Isles" },
-  { nama: "Hammerhead Shark", rarity: "Epic", lokasi: "Ocean (Deep Water)" },
-  { nama: "Crystal Carp", rarity: "Epic", lokasi: "Cloudstone Temple" },
-  { nama: "Vampire Squid", rarity: "Epic", lokasi: "Esoteric Depths" },
-  { nama: "Golden Koi", rarity: "Epic", lokasi: "Tropical Grove / Temple Pond" },
-  { nama: "Sawshark", rarity: "Epic", lokasi: "Crater Island / Ocean" },
-  { nama: "Bioluminescent Jelly", rarity: "Epic", lokasi: "Esoteric Depths / Lost Isle" },
-
-  // Legendary
   { nama: "Axolotl", rarity: "Legendary", lokasi: "Ancient Jungle / Lost Isle" },
   { nama: "Lavafin Eel", rarity: "Legendary", lokasi: "Kohana Volcano" },
-  { nama: "Great White Shark", rarity: "Legendary", lokasi: "Ocean (Deep Water)" },
-  { nama: "Oarfish", rarity: "Legendary", lokasi: "Esoteric Depths / Ocean" },
-  { nama: "Coelacanth", rarity: "Legendary", lokasi: "Lost Isle / Esoteric Depths" },
-  { nama: "Skyfin Dragon", rarity: "Legendary", lokasi: "Cloudstone Temple / Highwind Isles" },
-  { nama: "Sunburst Marlin", rarity: "Legendary", lokasi: "Crater Island / Ocean" },
-  { nama: "Emerald Arapaima", rarity: "Legendary", lokasi: "Ancient Jungle" },
-  { nama: "Inferno Ray", rarity: "Legendary", lokasi: "Kohana Volcano" },
-  { nama: "Colossal Octopus", rarity: "Legendary", lokasi: "Esoteric Depths" },
-
-  // Mythic
   { nama: "Abyssal Angler", rarity: "Mythic", lokasi: "Esoteric Depths" },
   { nama: "Cloudscale Koi", rarity: "Mythic", lokasi: "Cloudstone Temple" },
-  { nama: "Volcanic Leviathan", rarity: "Mythic", lokasi: "Kohana Volcano" },
-  { nama: "Ancient Mosasaurus", rarity: "Mythic", lokasi: "Lost Isle / Ocean" },
-  { nama: "Celestial Whale", rarity: "Mythic", lokasi: "Cloudstone Temple / Highwind Isles" },
-  { nama: "Dreadnought Shark", rarity: "Mythic", lokasi: "Ocean (Deep Water / Storm)" },
-  { nama: "Jungle Hydra", rarity: "Mythic", lokasi: "Ancient Jungle" },
-  { nama: "Void Serpent", rarity: "Mythic", lokasi: "Esoteric Depths" },
-
-  // Secret
   { nama: "Megalodon", rarity: "Secret", lokasi: "Ocean (Deep Water / Event)" },
-  { nama: "Ghostfinn Leviathan", rarity: "Secret", lokasi: "Lost Isle / Esoteric Depths" },
-  { nama: "Kraken", rarity: "Secret", lokasi: "Ocean (Abyssal Event)" },
-  { nama: "The Nessie", rarity: "Secret", lokasi: "Lost Isle / Mysterious Lake" },
-  { nama: "Chronos Dragon", rarity: "Secret", lokasi: "Cloudstone Temple (Secret Pool)" },
-  { nama: "Magma Colossus", rarity: "Secret", lokasi: "Kohana Volcano (Core)" }
+  { nama: "Ghostfinn Leviathan", rarity: "Secret", lokasi: "Lost Isle / Esoteric Depths" }
 ];
 
 let filterRarity = "Semua";
@@ -1034,7 +858,6 @@ function renderKatalogIkan() {
   inputCari.addEventListener("input", e => {
     kataCariIkan = e.target.value;
     renderKatalogIkan();
-    // Pertahankan fokus kursor saat mengetik
     const baruInput = wadah.querySelector(".ikan-cari");
     if (baruInput) {
       baruInput.focus();
