@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Enkripsi tiga lapis</title>
+<title>Cryptography</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600&display=swap">
 <style>
 /* Biru cetak biru: yang menonjol cuma panggung huruf, sisanya tenang */
@@ -153,14 +153,13 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
 
 <header class="atas">
   <button type="button" class="tombol-ikon" id="btnMenu" aria-label="Buka menu" aria-expanded="false" aria-controls="menuSamping"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-  <h1>Enkripsi tiga lapis</h1>
-  <p>Caesar monoalphabetic, Gronsfeld, rail fence. Dihitung di browser kamu.</p>
+  <h1>Cryptography</h1>
 </header>
 <div class="tirai" id="tirai" hidden></div>
 <nav class="menu-samping" id="menuSamping" aria-label="Menu utama" inert>
   <div class="menu-kepala">
     <button type="button" class="tombol-ikon" id="btnTutupMenu" aria-label="Tutup menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-    <strong>Enkripsi tiga lapis</strong>
+    <strong>Cryptography</strong>
   </div>
   <button type="button" class="item" data-aksi="beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Beranda</button>
   <button type="button" class="item" data-aksi="proses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 5-9 5-9-5zM3 14l9 5 9-5"/></svg>Proses tiap tahap</button>
@@ -180,7 +179,7 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
 <main>
   <section class="masukan" aria-label="Input">
     <label>Teks (plaintext atau ciphertext)
-      <textarea id="teks" spellcheck="false">Tugas Kriptografi</textarea>
+      <textarea id="teks" spellcheck="false">TugasKriptografi</textarea>
     </label>
     <label>Kata kunci <input id="kata" value="kunci" autocomplete="off"></label>
     <div class="dua">
@@ -270,7 +269,7 @@ button.utama { color: var(--accent-ink); background: var(--accent); border-color
           <p class="muted">Enkripsi dilakukan secara berurutan melalui 3 lapis pengamanan:</p>
           <ol class="muted" style="padding-left:18px;margin:6px 0 0;display:grid;gap:6px;">
             <li><strong>Lapis 1 &mdash; Caesar Monoalphabetic:</strong> Ambil huruf unik dari <em>Kata Kunci</em> (tanpa duplikat), lalu lanjutkan dengan sisa huruf A&ndash;Z yang belum terpakai untuk membentuk tabel substitusi 26 huruf. Setiap huruf pada teks asli diganti dengan huruf pasangannya pada tabel tersebut.</li>
-            <li><strong>Lapis 2 &mdash; Gronsfeld Cipher:</strong> Hasil dari Lapis 1 digeser <strong>maju</strong> di alfabet sesuai urutan digit pada <em>Angka Gronsfeld</em> (diulang terus sepanjang teks). Rumus: <code class="mono">(PosisiHuruf + DigitKunci) mod 26</code>. Spasi, angka, dan tanda baca tidak ikut digeser.</li>
+            <li><strong>Lapis 2 &mdash; Gronsfeld Cipher:</strong> Hasil dari Lapis 1 digeser <strong>maju</strong> di alfabet sesuai urutan digit pada <em>Angka Gronsfeld</em> (diulang terus sepanjang teks). Rumus: <code class="mono">(PosisiHuruf + DigitKunci) mod 26</code>. Angka dan tanda baca tidak ikut digeser.</li>
             <li><strong>Lapis 3 &mdash; Rail Fence Cipher:</strong> Hasil dari Lapis 2 ditulis membentuk pola <strong>zigzag</strong> turun-naik sebanyak baris <em>Jumlah Rail</em>. Setelah semua karakter tertulis, hasilnya dibaca mendatar <strong>baris per baris dari baris teratas ke terbawah</strong> untuk menghasilkan <em>Ciphertext</em> akhir.</li>
           </ol>
         </div>
@@ -484,9 +483,9 @@ function susunAdegan(enk, teks, kata, angka, rail) {
         ];
       }),
       langkah: [
-        ["Teks", "Teks aslimu, satu kotak untuk tiap karakter."],
+        ["Teks", "Teks aslimu tanpa spasi, satu kotak untuk tiap karakter."],
         ["Caesar", `Tiap huruf diganti memakai alfabet sandi dari kata kunci ${kata.toUpperCase()}. Huruf kecil di bawah kotak adalah huruf sebelumnya.`],
-        ["Gronsfeld", `Tiap huruf digeser maju sesuai angka ${angka}, berulang. Spasi dan angka tidak ikut digeser.`],
+        ["Gronsfeld", `Tiap huruf digeser maju sesuai angka ${angka}, berulang.`],
         ["Zigzag", `Rail fence: karakter disusun zigzag pada ${rail} baris.`],
         ["Ciphertext", "Dibaca baris per baris dari atas. Warna garis bawah menunjukkan asal barisnya."]
       ]
@@ -735,7 +734,13 @@ function pilihTab(idTab) {
 }
 
 function proses(mode) {
-  const teks = $("teks").value;
+  // Hapus semua spasi pada teks input sejak awal
+  const teksTanpaSpasi = $("teks").value.replace(/\s+/g, "");
+  if ($("teks").value !== teksTanpaSpasi) {
+    $("teks").value = teksTanpaSpasi;
+  }
+
+  const teks = teksTanpaSpasi;
   const kata = $("kata").value;
   const angka = $("angka").value.trim();
   const railTeks = $("rail").value.trim();
@@ -788,7 +793,7 @@ function proses(mode) {
     if (enk) {
       daftarLangkah.innerHTML = `
         <li><strong>Tahap 1 (Caesar Monoalphabetic):</strong> Kata kunci <code class="mono">${kata.toUpperCase()}</code> disusun menjadi abjad sandi <code class="mono">${sandi}</code>. Setiap huruf pada teks asli diganti berdasarkan pemetaan abjad ini sehingga menghasilkan <code class="mono">${t1}</code>.</li>
-        <li><strong>Tahap 2 (Gronsfeld +${angka}):</strong> Tiap huruf dari hasil tahap 1 digeser maju sejauh digit kunci <code class="mono">${angka}</code> secara berulang (spasi &amp; simbol tetap), menghasilkan <code class="mono">${t2}</code>.</li>
+        <li><strong>Tahap 2 (Gronsfeld +${angka}):</strong> Tiap huruf dari hasil tahap 1 digeser maju sejauh digit kunci <code class="mono">${angka}</code> secara berulang (angka &amp; simbol tetap), menghasilkan <code class="mono">${t2}</code>.</li>
         <li><strong>Tahap 3 (Rail Fence ${rail} baris):</strong> Karakter <code class="mono">${t2}</code> disusun membentuk pola zigzag pada <strong>${rail} baris</strong>, lalu dibaca berurutan dari baris ke-1 hingga baris ke-${rail} sehingga terbentuk ciphertext akhir <code class="mono">${t3}</code>.</li>
       `;
     } else {
@@ -839,7 +844,7 @@ function proses(mode) {
       ringkasan.innerHTML = `
         <div style="background:var(--mark);padding:10px 12px;border-radius:6px;display:grid;gap:6px;">
           <p style="color:var(--ink);"><strong>Ringkasan Parameter Enkripsi:</strong></p>
-          <p>&bull; <strong>Input Plaintext:</strong> <span class="mono" style="color:var(--ink)">"${teks}"</span> (${jumlahKarakter} karakter total, ${jumlahHuruf} huruf diproses sandi, ${jumlahKarakter - jumlahHuruf} spasi/simbol tetap).</p>
+          <p>&bull; <strong>Input Plaintext (tanpa spasi):</strong> <span class="mono" style="color:var(--ink)">"${teks}"</span> (${jumlahKarakter} karakter total, ${jumlahHuruf} huruf diproses sandi).</p>
           <p>&bull; <strong>Kunci 1 (Caesar):</strong> Kata kunci <code class="mono">${kata.toUpperCase()}</code> &rarr; huruf unik <code class="mono">${hurufUnikKunci}</code> + sisa A&ndash;Z &rarr; Abjad Sandi: <code class="mono" style="color:var(--accent)">${sandi}</code>.</p>
           <p>&bull; <strong>Kunci 2 (Gronsfeld):</strong> Pola pergeseran maju <code class="mono">+${angka.split("").join(", +")}</code> (berulang setiap ${angka.length} huruf).</p>
           <p>&bull; <strong>Kunci 3 (Rail Fence):</strong> Pola zigzag <code class="mono">${rail} baris</code> (periode naik-turun = ${2 * (rail - 1)} langkah).</p>
@@ -1111,7 +1116,7 @@ const KATA_KUNCI_GAME = ["FISHIT", "SANDI", "LAUT", "KRIPTO", "KAPAL", "KARANG",
 let stateGame = {
   skor: 0,
   streak: 0,
-  level: "Mudah", // Mudah (rail 2-3, kunci terbuka), Sedang (rail 3-4, kunci disensor sebagian), Sulit (rail 4-5, tanpa kunci kata)
+  level: "Mudah",
   soal: null,
   selesai: false,
   petunjukTerbuka: 0,
@@ -1120,7 +1125,7 @@ let stateGame = {
 
 function buatSoalBaru() {
   const ikan = KATALOG_IKAN[Math.floor(Math.random() * KATALOG_IKAN.length)];
-  const plaintext = ikan.nama.toUpperCase();
+  const plaintext = ikan.nama.toUpperCase().replace(/\s+/g, "");
   const kataKunci = KATA_KUNCI_GAME[Math.floor(Math.random() * KATA_KUNCI_GAME.length)];
   const angka = Array.from({ length: 4 }, () => Math.floor(Math.random() * 9) + 1).join("");
   const rail = stateGame.level === "Mudah" ? 3 : stateGame.level === "Sedang" ? 4 : 5;
@@ -1147,11 +1152,10 @@ function renderGameSandi() {
   const { ikan, plaintext, ciphertext, kataKunci, angka, rail } = stateGame.soal;
   wadah.innerHTML = "";
 
-  // Header & Pilihan Level
   const header = buat("div", "kartu-info");
   header.append(
     buat("h3", "", "Mini-Game: Tebak Sandi Fish It!"),
-    buat("p", "muted", "Pecahkan ciphertext untuk menemukan nama ikan yang tersembunyi. Kamu bisa memakai alat dekripsi di sebelah atau menebak langsung!")
+    buat("p", "muted", "Pecahkan ciphertext untuk menemukan nama ikan yang tersembunyi (tanpa spasi). Kamu bisa memakai alat dekripsi di sebelah atau menebak langsung!")
   );
 
   const barLevel = buat("div", "ikan-filter");
@@ -1168,21 +1172,18 @@ function renderGameSandi() {
   });
   header.append(barLevel);
 
-  // Skor Bar
   const skorBar = buat("div", "game-skor-bar");
   skorBar.innerHTML = `
     <div>Skor: <span class="game-skor-angka">${stateGame.skor}</span></div>
     <div>Streak: <span class="game-skor-angka">${stateGame.streak}x</span></div>
   `;
 
-  // Kartu Soal
   const kartu = buat("div", "game-kartu");
   const labelSandi = buat("span", "muted", "Ciphertext Target:");
   labelSandi.style.fontSize = "12px";
 
   const boxSandi = buat("div", "game-sandi-box", ciphertext);
 
-  // Info Kunci sesuai level
   const tampilKataKunci = stateGame.level === "Mudah"
     ? kataKunci
     : stateGame.level === "Sedang"
@@ -1197,10 +1198,9 @@ function renderGameSandi() {
     <div class="game-petunjuk-item"><span>Rarity Ikan</span><strong>${ikan.rarity}</strong></div>
   `;
 
-  // Petunjuk tambahan bertahap
   const daftarPetunjuk = [
     `Lokasi tangkap ikan: ${ikan.lokasi}`,
-    `Panjang nama ikan: ${plaintext.length} karakter (${plaintext.includes(" ") ? "terdiri dari 2 kata" : "1 kata"})`,
+    `Panjang nama ikan (tanpa spasi): ${plaintext.length} karakter`,
     `Huruf pertama & terakhir: "${plaintext[0]} ... ${plaintext.slice(-1)}"`
   ];
 
@@ -1211,7 +1211,6 @@ function renderGameSandi() {
     kotakClue.append(p);
   }
 
-  // Input Jawaban
   const formTebak = buat("div", "");
   formTebak.style.cssText = "display:grid;gap:8px;";
   const inputTebak = buat("input", "");
@@ -1220,7 +1219,7 @@ function renderGameSandi() {
   inputTebak.disabled = stateGame.selesai;
 
   const cekJawaban = () => {
-    const jawaban = inputTebak.value.trim().toUpperCase();
+    const jawaban = inputTebak.value.replace(/\s+/g, "").toUpperCase();
     if (!jawaban) return;
     if (jawaban === plaintext) {
       const poin = Math.max(10, (stateGame.level === "Sulit" ? 50 : stateGame.level === "Sedang" ? 30 : 20) - stateGame.petunjukTerbuka * 5);
@@ -1324,15 +1323,27 @@ function jalankan(mode) {
 $("btnEnkripsi").addEventListener("click", () => jalankan("enkripsi"));
 $("btnDekripsi").addEventListener("click", () => jalankan("dekripsi"));
 $("btnUlang").addEventListener("click", () => putar(true));
-["teks", "kata", "angka", "rail"].forEach(id => $(id).addEventListener("input", tandaiBasi));
+
+// Hapus spasi langsung saat mengetik di kolom teks input
+$("teks").addEventListener("input", e => {
+  const tanpaSpasi = e.target.value.replace(/\s+/g, "");
+  if (e.target.value !== tanpaSpasi) {
+    const pos = e.target.selectionStart - (e.target.value.length - tanpaSpasi.length);
+    e.target.value = tanpaSpasi;
+    e.target.setSelectionRange(Math.max(0, pos), Math.max(0, pos));
+  }
+  tandaiBasi();
+});
+
+["kata", "angka", "rail"].forEach(id => $(id).addEventListener("input", tandaiBasi));
 
 $("btnPakai").addEventListener("click", () => {
-  $("teks").value = $("hasil").value;
+  $("teks").value = $("hasil").value.replace(/\s+/g, "");
   tandaiBasi();
 });
 
 function terapkanHasilKePlaintext() {
-  const nilaiHasil = $("hasil").value;
+  const nilaiHasil = $("hasil").value.replace(/\s+/g, "");
   if (!nilaiHasil) return;
   $("teks").value = nilaiHasil;
   proses("dekripsi");
